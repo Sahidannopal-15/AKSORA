@@ -6,14 +6,14 @@ Turunan dari dokumen lain: nomor aturan (R1–R23) dan fitur (F1–F10) mengacu 
 
 | Anggota | Fitur | Class milik | Fondasi minggu 1 |
 |---|---|---|---|
-| 1. Raihan Ziyadh Abbywiki | F1 Registrasi/login, F7 Absensi | `User`, `Siswa`, `Absensi`, `StatusAbsensi`, paket `security` | Keamanan JWT |
-| 2. Kedung Apta Fortino T | F2 Profil mentor dan mapel, F3 Pencarian | `Mentor`, `Mapel`, `Jenjang` | Kerangka backend |
-| 3. Izanaqi Ajwad Albar | F4 Jadwal, F10 Kelas | `Jadwal`, `StatusJadwal`, `Kelas` | Kerangka frontend dan komponen dasar |
-| 4. Muhammad Naufal Sahidan | F5 Booking dan konfirmasi | `Booking`, `StatusBooking` | Setup repo, project kosong, Docker Compose, CI |
+| 1. Raihan Ziyadh Abbywiki | F1 Registrasi/login, F7 Absensi | `User`, `Siswa`, `Absensi`, `StatusAbsensi` | — |
+| 2. Kedung Apta Fortino T | F2 Profil mentor dan mapel, F3 Pencarian | `Mentor`, `Mapel`, `Jenjang` | — |
+| 3. Izanaqi Ajwad Albar | F4 Jadwal, F10 Kelas | `Jadwal`, `StatusJadwal`, `Kelas` | — |
+| 4. Muhammad Naufal Sahidan | F5 Booking dan konfirmasi | `Booking`, `StatusBooking` | Setup repo, project kosong, Docker Compose, CI; F0-A backend, F0-B frontend, F0-C keamanan |
 | 5. Jonatannael Panjaitan | F6 Pembayaran | `Pembayaran`, `MetodePembayaran`, `TransferBank`, `EWallet`, `Qris`, `MetodePembayaranFactory`, `StatusPembayaran`, `KodeMetode` | — |
 | 6. Arsyafandi Ilyasa | F8 Rating, F9 Administrasi | `Rating`, `Admin`, `LaporanPlatform` | — |
 
-Penugasan fondasi (kolom kanan) adalah usulan agar beban seimbang; boleh ditukar asal PIC-nya jelas.
+Penugasan fondasi (kolom kanan) mengikuti keputusan kelompok: Naufal memegang F0-0, F0-A, F0-B, dan F0-C; boleh ditukar asal PIC-nya jelas.
 
 ## 2. Aturan kerja bersama
 
@@ -109,7 +109,6 @@ Pembagian tanggung jawab di `Booking` (Naufal): method `bayar`, `tambahAbsensi`,
 
 **Output yang diharapkan:** Mentor mengisi bio dan tarif, menambah mapel; siswa mencari mentor terverifikasi berdasarkan mapel dan jenjang beserta rating rata-ratanya.
 
-- [ ] **T2.1 Kerangka backend (F0-A)** — lihat bagian 3.
 - [ ] **T2.2 Mapel dan Jenjang:** entity acuan (dari F0-A), `MapelRepository`, `GET /mapel` (publik). CRUD admin dikerjakan Ilyas memakai repository ini.
 - [ ] **T2.3 Mentor:** atribut private `bio, tarifPerJam (BigDecimal), terverifikasi, daftarMapel (many-to-many), daftarJadwal (one-to-many, cascade + orphanRemoval)`; konstruktor; getter/setter; `getMenuDashboard()` (ID menu MENTOR, `ARCHITECTURE.md` 9.3).
 - [ ] **T2.4 Perilaku Mentor:** `ubahProfil(bio, tarif)` menolak tarif ≤ 0 (R3); `tambahMapel` menolak duplikat (R4); `hapusMapel`; `mengajar(mapel)`; `tambahJadwal(tanggal, mulai, selesai)` membuat `new Jadwal(this, ...)` dan menolak bila `isBentrok` dengan jadwal yang ada (R8); `konfirmasiBooking`, `tolakBooking`, `catatAbsensi` memeriksa bahwa booking milik jadwalnya sebelum mendelegasikan ke `Booking`.
@@ -130,7 +129,6 @@ Pembagian tanggung jawab di `Booking` (Naufal): method `bayar`, `tambahAbsensi`,
 
 **Output yang diharapkan:** Mentor menambah dan menghapus slot tanpa bentrok; siswa melihat slot tersedia; mentor mengelola kelas dan anggotanya.
 
-- [ ] **T3.1 Kerangka frontend (F0-B)** — lihat bagian 3.
 - [ ] **T3.2 Jadwal:** atribut private `id, mentor, tanggal, jamMulai, jamSelesai, status (StatusJadwal)`; konstruktor publik memvalidasi R7 (selesai setelah mulai, durasi ≥ 30 menit, belum lewat, zona Asia/Jakarta); getter/setter.
 - [ ] **T3.3 Perilaku Jadwal:** `hitungDurasiMenit()`; `isTersedia()` (diturunkan dari status dan belum lewat, bukan atribut terpisah); `isBentrok(Jadwal lain)` (mentor dan tanggal sama, rentang waktu beririsan); `tandaiDipesan()` melempar exception bila tidak TERSEDIA; `bebaskan()`; `getMentor()`.
 - [ ] **T3.4 JadwalService dan endpoint:** `GET /mentors/{id}/jadwal` (hanya yang tersedia), `GET /mentor/jadwal` (semua milik sendiri), `POST /mentor/jadwal`, `DELETE /mentor/jadwal/{id}` (ditolak bila pernah punya booking, R9, memakai `BookingRepository.existsByJadwalId`).
