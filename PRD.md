@@ -1,0 +1,175 @@
+# PRD — Aksora (Akademik SInergi untuk Optimalisasi Raihan)
+
+Tugas Besar Pemrograman Berorientasi Objek · Kelompok 1 · S1 Teknologi Informasi, Universitas Telkom
+
+| | |
+|---|---|
+| Status | **Draf untuk disetujui kelompok** |
+| Dasar desain | Class diagram `TutorKu (1).drawio` (dasar yang berlaku), pembagian tugas per orang mengikuti proposal Aksora |
+| Stack | Frontend React · Backend Java Spring Boot · Database PostgreSQL (rincian di `ARCHITECTURE.md`) |
+
+**Peta dokumen.** Dokumen ini menjawab *apa* yang dibuat dan *mengapa*. Cara membuatnya ada di dokumen lain:
+
+| Dokumen | Isi |
+|---|---|
+| `PRD.md` (ini) | Tujuan, fitur, aturan bisnis, kriteria selesai, risiko, linimasa |
+| `ARCHITECTURE.md` | Stack, struktur repo, class diagram, model data, kontrak API, keamanan, pengujian, arsitektur frontend |
+| `DESIGN.md` | Identitas visual, token desain, komponen, layar per peran, gaya bahasa antarmuka, daftar periksa kualitas UI |
+| `TASK.md` | Pembagian kerja per anggota |
+| `CLAUDE.md` | Aturan kerja untuk Claude Code di repo ini |
+| `README.md` | Cara menjalankan dan berkontribusi |
+
+---
+
+## 1. Ringkasan dan alasan
+
+Siswa kesulitan menemukan mentor yang cocok dengan mata pelajaran, jenjang, jadwal, dan anggarannya. Mentor butuh wadah untuk menampilkan profil, membuka jadwal, dan menerima pemesanan secara tertata. Proses lewat chat membuat jadwal bentrok dan pembayaran sulit dilacak.
+
+Aksora mempertemukan siswa dan mentor: siswa mencari mentor, memesan slot jadwal, membayar, mengikuti sesi, lalu memberi rating. Mentor mengelola profil, mapel, jadwal, konfirmasi, dan absensi. Admin memverifikasi mentor dan memantau platform.
+
+Ini tugas kuliah PBO, jadi ada dua tujuan yang sama penting:
+
+1. Aplikasi web yang jalan dari ujung ke ujung (daftar sampai rating).
+2. Konsep OOP terlihat jelas **di dalam kode**, bukan hanya di diagram, dan setiap anggota membuat class dan memprogram minimal satu fitur.
+
+## 2. Tujuan, non-tujuan, anti-tujuan
+
+**Tujuan**
+- Alur utama berjalan penuh: admin verifikasi mentor → mentor buka jadwal → siswa cari dan booking → mentor konfirmasi → siswa bayar → mentor catat absensi → siswa beri rating.
+- OOP yang diwajibkan tampak di kode: class/object, encapsulation, inheritance, abstract class, interface, polymorphism, serta relasi asosiasi/agregasi/komposisi.
+- Tiap anggota memiliki class, logika, dan unit test sendiri.
+- Seluruh sistem bisa dijalankan teman satu kelompok dengan `docker compose up` dan dua perintah dev.
+
+**Non-tujuan** (sengaja tidak dikerjakan)
+- Payment gateway sungguhan (pembayaran disimulasikan), refund, dan pembatalan setelah lunas.
+- Notifikasi email/WhatsApp, chat, video call, reschedule, reset password, unggah foto.
+- Satu jadwal untuk banyak siswa (satu jadwal = satu booking aktif).
+- Aplikasi mobile, multi-bahasa.
+
+**Anti-tujuan** (dianggap gagal walau fitur jalan)
+- Entity hanya berisi getter/setter sementara semua aturan ada di service atau controller.
+- Anggota yang hanya mengerjakan UI atau hanya CRUD tanpa class dan aturan sendiri.
+- Menambah kompleksitas yang tidak diminta (microservice, event bus, cache).
+
+## 3. Fitur
+
+| ID | Fitur | Aktor | Ringkasan |
+|---|---|---|---|
+| F1 | Registrasi, login, ubah akun | Siswa, Mentor, Admin | Daftar sebagai Siswa atau Mentor, login email+password, ubah nama dan password. Akun Admin dibuat otomatis saat aplikasi pertama dijalankan dari variabel lingkungan. |
+| F2 | Profil mentor dan mata pelajaran | Mentor | Isi bio dan tarif per jam, tambah/hapus mapel yang diajarkan. |
+| F3 | Pencarian mentor | Siswa | Cari berdasarkan mapel dan jenjang; hanya mentor terverifikasi yang muncul; menampilkan rating rata-rata. |
+| F4 | Jadwal mentor | Mentor, Siswa | Mentor menambah/menghapus slot; sistem menghitung durasi dan menolak slot bentrok; siswa melihat slot tersedia. |
+| F5 | Booking dan konfirmasi | Siswa, Mentor | Siswa memesan slot, mentor konfirmasi atau tolak, siswa dapat membatalkan. |
+| F6 | Pembayaran | Siswa | Biaya = durasi × tarif; pilih metode (transfer bank, e-wallet, QRIS); status lunas tersimpan. |
+| F7 | Absensi dan penyelesaian sesi | Mentor | Mentor mencatat kehadiran; booking menjadi SELESAI. |
+| F8 | Rating dan ulasan | Siswa | Rating 1–5 plus komentar, sekali per booking, hanya untuk sesi selesai dan hadir. |
+| F9 | Administrasi | Admin | Verifikasi/cabut verifikasi mentor, aktif/nonaktifkan user, kelola mapel, lihat laporan platform. |
+| F10 | Kelas | Mentor, Siswa | Mentor membuat kelas dan menambah/mengeluarkan siswa; siswa melihat kelas yang diikuti. |
+
+## 4. Aturan bisnis (dapat diuji)
+
+**Akun**
+- R1. Email unik (tanpa membedakan huruf besar/kecil). Password minimal 8 karakter, disimpan sebagai hash BCrypt.
+- R2. Registrasi publik hanya untuk SISWA dan MENTOR. User nonaktif tidak bisa login.
+
+**Mentor, mapel, pencarian**
+- R3. `tarifPerJam` harus lebih dari 0.
+- R4. Mentor tidak boleh menambahkan mapel yang sama dua kali.
+- R5. Mentor yang belum terverifikasi tidak muncul di pencarian.
+- R6. Pencarian memfilter mentor berdasarkan mapel yang diajarkan dan jenjang mapel tersebut.
+
+**Jadwal**
+- R7. `jamSelesai` harus setelah `jamMulai`; durasi minimal 30 menit; slot tidak boleh sudah lewat (tanggal + `jamMulai` harus setelah waktu sekarang, zona waktu Asia/Jakarta).
+- R8. Slot tidak boleh bertumpang tindih dengan slot lain milik mentor yang sama pada tanggal yang sama.
+- R9. Slot yang pernah memiliki booking (apa pun statusnya) tidak bisa dihapus, karena riwayat booking harus tetap utuh.
+
+**Booking**
+- R10. Booking hanya untuk jadwal TERSEDIA yang belum lewat, dengan mapel yang diajarkan mentor pemilik jadwal. Membuat booking menandai jadwal DIPESAN (status booking awal MENUNGGU).
+- R11. Hanya mentor pemilik jadwal yang dapat mengonfirmasi atau menolak, dan hanya dari status MENUNGGU. Penolakan membebaskan jadwal.
+- R12. Siswa pemilik booking dapat membatalkan selama status MENUNGGU atau DIKONFIRMASI **dan belum lunas**. Pembatalan membebaskan jadwal.
+- R13. Satu jadwal maksimal satu booking aktif (MENUNGGU, DIKONFIRMASI, SELESAI), dijaga juga oleh unique index parsial di database.
+- R14. `hitungBiaya()` = `tarifSaatBooking` × durasi (menit) ÷ 60, dibulatkan ke rupiah penuh.
+
+**Pembayaran**
+- R15. Hanya booking DIKONFIRMASI yang bisa dibayar, hanya oleh siswa pemiliknya.
+- R16. Satu booking memiliki maksimal satu `Pembayaran` (sesuai relasi 1 ke 0..1). Percobaan ulang setelah GAGAL memproses baris yang sama; pembayaran yang sudah LUNAS ditolak jika dibayar lagi dan tidak bisa diubah.
+- R17. `jumlah` diisi otomatis dari `hitungBiaya()`, tidak pernah diinput klien.
+- R18. Simulasi metode: transfer bank memvalidasi nomor rekening (angka, 8–16 digit), e-wallet memvalidasi nomor HP (diawali 08, 10–13 digit), QRIS selalu berhasil. Gagal → status GAGAL dan boleh dicoba lagi (lihat R16). Hanya `KodeMetode` yang disimpan; nomor rekening/HP tidak pernah disimpan.
+
+**Absensi, rating**
+- R19. Absensi hanya untuk booking DIKONFIRMASI dan LUNAS, hanya oleh mentor pemilik, sekali per booking. Setelah dicatat, booking menjadi SELESAI.
+- R20. Rating hanya untuk booking SELESAI dengan absensi HADIR, hanya oleh siswa pemilik, sekali per booking, skor 1–5.
+- R21. Rating rata-rata mentor dihitung dari seluruh rating booking miliknya (nilai turunan, tidak disimpan).
+
+**Admin, kelas**
+- R22. Hanya ADMIN yang dapat memverifikasi/mencabut verifikasi mentor, mengubah status user, dan mengelola mapel. Mapel unik per (nama, jenjang); mapel yang sudah dipakai booking tidak bisa dihapus. Admin tidak dapat menonaktifkan akunnya sendiri.
+- R23. Kelas hanya dikelola mentor pemiliknya; siswa harus berjenjang sama dengan kelas dan tidak boleh ditambahkan dua kali.
+
+### Alur status booking
+
+```
+MENUNGGU ──konfirmasi──▶ DIKONFIRMASI ──(bayar LUNAS)──▶ ──absensi──▶ SELESAI ──▶ (boleh dirating)
+   │                          │
+   ├──tolak──▶ DITOLAK        └──batal (belum lunas)──▶ DIBATALKAN
+   └──batal──▶ DIBATALKAN
+```
+
+## 5. Kriteria selesai
+
+1. Skenario penuh berjalan di UI: admin verifikasi → mentor jadwal → siswa cari, booking → mentor konfirmasi → siswa bayar → mentor absensi → siswa rating.
+2. Semua aturan R1–R23 punya test yang lulus.
+3. Tiap anggota bisa menunjukkan class, logika, dan test miliknya dan menjelaskan konsep OOP yang dipakai.
+4. `docker compose up` + perintah dev backend + perintah dev frontend cukup untuk menjalankan semuanya.
+5. Diagram di `ARCHITECTURE.md` sama dengan kode (diperbarui bila ada perubahan).
+6. Antarmuka mengikuti `DESIGN.md` dan lolos daftar periksa kualitas di bagian 9 dokumen itu.
+
+## 6. Pembagian kepemilikan (ringkas)
+
+Detail tugas, urutan kerja, dan dependensi ada di `TASK.md`.
+
+| Anggota | Fitur | Class milik |
+|---|---|---|
+| Raihan Ziyadh Abbywiki | F1 Registrasi/login, F7 Absensi | `User`, `Siswa`, `Absensi`, `StatusAbsensi`, modul `security` |
+| Kedung Apta Fortino T | F2 Profil mentor dan mapel, F3 Pencarian | `Mentor`, `Mapel`, `Jenjang` |
+| Izanaqi Ajwad Albar | F4 Jadwal, F10 Kelas | `Jadwal`, `StatusJadwal`, `Kelas` |
+| Muhammad Naufal Sahidan | F5 Booking dan konfirmasi | `Booking`, `StatusBooking` |
+| Jonatannael Panjaitan | F6 Pembayaran | `Pembayaran`, `MetodePembayaran`, `TransferBank`, `EWallet`, `Qris`, `MetodePembayaranFactory`, `StatusPembayaran`, `KodeMetode` |
+| Arsyafandi Ilyasa | F8 Rating, F9 Administrasi | `Rating`, `Admin`, `LaporanPlatform` |
+
+## 7. Risiko
+
+| Risiko | Dampak | Mitigasi |
+|---|---|---|
+| Anggota saling menunggu class milik anggota lain | Pekerjaan terhenti | Minggu 1 membuat kerangka (skeleton) semua class dan enum lebih dulu; kontrak method dari diagram di `ARCHITECTURE.md` tidak diubah sepihak. |
+| Aturan JPA (konstruktor kosong, lazy loading) membingungkan | Bug sulit dilacak | Satu contoh entity lengkap (`Mapel`) dibuat di fondasi sebagai acuan. |
+| Dua siswa memesan slot yang sama bersamaan | Data ganda | Unique index parsial di database sebagai pagar terakhir. |
+| Fitur melebar | Tidak selesai tepat waktu | Non-tujuan di bagian 2 menjadi batas; tambahan baru lewat kesepakatan kelompok. |
+
+## 8. Linimasa (6 minggu, mengikuti proposal)
+
+| Minggu | Kegiatan |
+|---|---|
+| 1 | Setup repo, kerangka semua class dan enum, migrasi awal, contoh entity acuan, CI sederhana |
+| 2 | F1 Registrasi/login, F2 Profil mentor dan mapel |
+| 3 | F4 Jadwal, F3 Pencarian |
+| 4 | F5 Booking, F6 Pembayaran |
+| 5 | F7 Absensi, F8 Rating, F9 Administrasi, F10 Kelas; integrasi frontend dan backend |
+| 6 | Perbaikan bug, uji alur ujung ke ujung, laporan, persiapan presentasi |
+
+## 9. Keputusan yang saya ambil sendiri (bisa diubah)
+
+Ini bukan hasil diskusi, silakan dikoreksi:
+
+1. Nama produk **Aksora**, package `com.aksora`. (TutorKu hanya nama berkas diagram.)
+2. Frontend memakai JavaScript, bukan TypeScript.
+3. Pembayaran sepenuhnya simulasi; tidak ada refund.
+4. Pembayaran baru boleh setelah booking DIKONFIRMASI; absensi baru boleh setelah LUNAS; rating hanya jika absensi HADIR.
+5. Absensi tidak memeriksa jam sesi (supaya bisa didemokan kapan saja).
+6. Admin dibuat dari variabel lingkungan saat startup pertama, bukan lewat registrasi.
+7. `Kelas`: mentor menambahkan siswa (berdasarkan email); siswa harus berjenjang sama.
+8. Tanpa Lombok; getter/setter ditulis manual.
+9. Tanpa Hexagonal/DDD penuh: paket dikelompokkan per fitur, bukan per lapisan.
+10. `MetodePembayaranFactory` membuat implementasi `MetodePembayaran` dari isi request pembayaran (satu-satunya tempat `switch` per metode).
+11. Dokumen dipisah: PRD memuat apa dan mengapa; arsitektur, desain visual, dan aturan kerja Claude Code masing-masing punya berkas sendiri. Isi yang semula di PRD (stack, class diagram, model data, kontrak API, daftar halaman) dipindahkan ke `ARCHITECTURE.md` dan `DESIGN.md`.
+12. Tailwind CSS v4 dengan token desain lewat `@theme`; hanya tema terang (mode gelap di luar cakupan).
+13. Desain visual memakai skema warna **60-30-10**: 60% terang (Kertas/Putih), 30% Grafit, 10% **merah** (permintaan Anda). Pilihan Grafit dan nama arah *Pensil dan Pena Merah* adalah usulan saya, ditulis di `DESIGN.md` bagian 2; arah visualnya dari skill frontend-design (lihat catatan di `DESIGN.md` bagian 11).
