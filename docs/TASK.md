@@ -39,13 +39,13 @@ Dikerjakan paling awal lewat `setup.sh`.
 - [ ] `docker-compose.yml`, `application.properties`, `.env.example` backend dan frontend.
 - [ ] CI GitHub Actions, push ke GitHub, proteksi `main`, undang anggota.
 
-### F0-A. Kerangka backend — Apta
+### F0-A. Kerangka backend — Naufal
 - [ ] Migrasi baseline Flyway kosong yang berjalan.
 - [ ] Paket `common`: seluruh enum di `ARCHITECTURE.md` bagian 4.1, exception domain (`AturanBisnisException`, `TidakDitemukanException`, `DilarangException`), `@RestControllerAdvice` yang menghasilkan `ProblemDetail`.
 - [ ] Entity acuan lengkap `Mapel` (konstruktor protected untuk JPA, konstruktor publik dengan validasi, getter/setter, repository, migrasi, satu unit test) sebagai contoh gaya kode.
 - [ ] README: cara menjalankan backend dalam satu halaman.
 
-### F0-B. Kerangka frontend — Izanaqi
+### F0-B. Kerangka frontend — Naufal
 - [ ] Instance Axios berisi interceptor `Authorization` dan penanganan 401.
 - [ ] Layout dasar, komponen navigasi yang membaca daftar `menu` dari `GET /api/me`, halaman placeholder per peran.
 - [ ] README cara menjalankan frontend.
@@ -54,7 +54,7 @@ Dikerjakan paling awal lewat `setup.sh`.
 - [ ] Komponen dasar di `components/ui/` sesuai `DESIGN.md` bagian 4: `Button` (4 varian), `Field`, `ErrorSummary`, `Badge` status, `Toast`, `Dialog`, `EmptyState`, `Skeleton`.
 - [ ] `AppShell`: sidebar Grafit (≥ 768px) dan navigasi bawah (< 768px), menu dari `GET /me`.
 
-### F0-C. Keamanan — Raihan
+### F0-C. Keamanan — Naufal
 - [ ] `SecurityConfig` (stateless, CORS untuk origin Vite dev), `JwtService` (buat dan validasi token 1 jam), `JwtAuthFilter`, `@PreAuthorize` aktif.
 - [ ] Rahasia JWT dan akun admin awal dari variabel lingkungan.
 
