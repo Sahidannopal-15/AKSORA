@@ -1,122 +1,105 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { Navigate, Route, Routes } from "react-router-dom";
+import { ProtectedRoute } from "./auth/ProtectedRoute.jsx";
+import { AppShell } from "./layouts/AppShell.jsx";
+import { AccountPlaceholder } from "./pages/AccountPlaceholder.jsx";
+import { Landing } from "./pages/Landing.jsx";
+import { PlaceholderPage } from "./pages/PlaceholderPage.jsx";
+import { PublicPlaceholder } from "./pages/PublicPlaceholder.jsx";
 
-function App() {
-  const [count, setCount] = useState(0)
-
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+function placeholderRoute(title, description) {
+  return <PlaceholderPage title={title} description={description} />;
 }
 
-export default App
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<Landing />} />
+      <Route path="/masuk" element={<PublicPlaceholder />} />
+      <Route path="/daftar" element={<PublicPlaceholder daftar />} />
+
+      <Route
+        element={
+          <ProtectedRoute>
+            <AppShell />
+          </ProtectedRoute>
+        }
+      >
+        <Route path="/akun" element={<AccountPlaceholder />} />
+      </Route>
+
+      <Route
+        element={
+          <ProtectedRoute requiredRole="SISWA">
+            <AppShell />
+          </ProtectedRoute>
+        }
+      >
+        <Route path="/siswa" element={<Navigate to="/siswa/mentor" replace />} />
+        <Route
+          path="/siswa/mentor"
+          element={placeholderRoute(
+            "Cari mentor",
+            "Pencarian mentor berdasarkan mapel dan jenjang akan dibangun pada F3.",
+          )}
+        />
+        <Route
+          path="/siswa/*"
+          element={placeholderRoute(
+            "Halaman dalam pengembangan",
+            "Halaman ini belum terhubung ke fitur.",
+          )}
+        />
+      </Route>
+
+      <Route
+        element={
+          <ProtectedRoute requiredRole="MENTOR">
+            <AppShell />
+          </ProtectedRoute>
+        }
+      >
+        <Route path="/mentor" element={<Navigate to="/mentor/jadwal" replace />} />
+        <Route
+          path="/mentor/jadwal"
+          element={placeholderRoute(
+            "Jadwal",
+            "Pengelolaan slot jadwal mentor akan dibangun pada F4.",
+          )}
+        />
+        <Route
+          path="/mentor/*"
+          element={placeholderRoute(
+            "Halaman dalam pengembangan",
+            "Halaman ini belum terhubung ke fitur.",
+          )}
+        />
+      </Route>
+
+      <Route
+        element={
+          <ProtectedRoute requiredRole="ADMIN">
+            <AppShell />
+          </ProtectedRoute>
+        }
+      >
+        <Route path="/admin" element={<Navigate to="/admin/mentor" replace />} />
+        <Route
+          path="/admin/mentor"
+          element={placeholderRoute(
+            "Verifikasi mentor",
+            "Verifikasi dan pencabutan verifikasi mentor akan dibangun pada F9.",
+          )}
+        />
+        <Route
+          path="/admin/*"
+          element={placeholderRoute(
+            "Halaman dalam pengembangan",
+            "Halaman ini belum terhubung ke fitur.",
+          )}
+        />
+      </Route>
+
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
