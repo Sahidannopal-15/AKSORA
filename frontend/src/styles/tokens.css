@@ -1,0 +1,80 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource/atkinson-hyperlegible/400.css";
+@import "@fontsource/atkinson-hyperlegible/700.css";
+
+@theme {
+  /* 60% */
+  --color-kertas: #F5F6F8;
+  --color-putih: #FFFFFF;
+  --color-garis-buku: #DADDE4;
+  /* 30% */
+  --color-grafit: #343B49;
+  --color-grafit-pudar: #5B6272;
+  --color-grafit-terang: #C9CEDA;
+  --color-garis-kontrol: #737A8C;
+  /* 10% */
+  --color-merah-pena: #C8102E;
+  --color-merah-pena-hover: #A50D25;
+  --color-merah-muda: #FCE9EC;
+
+  /* fungsional, hanya untuk lencana status */
+  --color-status-menunggu: #7A4B00;   --color-status-menunggu-latar: #FFF1CC;
+  --color-status-konfirmasi: #343B49; --color-status-konfirmasi-latar: #E7E9EF;
+  --color-status-batal: #5B6272;      --color-status-batal-latar: #ECEEF2;
+  --color-status-selesai: #176B3F;    --color-status-selesai-latar: #DDF3E6;
+
+  --font-judul: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-isi: "Atkinson Hyperlegible", system-ui, sans-serif;
+
+  --radius-kecil: 4px;
+  --radius-kontrol: 8px;
+}
+
+html {
+  font-family: var(--font-isi);
+  background: var(--color-kertas);
+  color: var(--color-grafit);
+  color-scheme: light;
+  scroll-padding-top: 5rem;
+  scroll-padding-bottom: 7rem;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-judul);
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-grafit);
+  outline-offset: 2px;
+}
+
+.di-atas-grafit :focus-visible {
+  outline-color: var(--color-putih);
+}
+
+input[aria-invalid="true"],
+select[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border-color: var(--color-merah-pena);
+  border-width: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
