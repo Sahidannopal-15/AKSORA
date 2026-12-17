@@ -74,6 +74,7 @@ Method dan class berikut dipakai orang lain. Signature-nya tetap.
 | Izanaqi | `new Jadwal(Mentor, LocalDate, LocalTime, LocalTime)`, `isTersedia()`, `isBentrok(Jadwal)`, `tandaiDipesan()`, `bebaskan()`, `hitungDurasiMenit()`, `getMentor()` | Apta, Naufal |
 | Naufal | `new Booking(Siswa, Jadwal, Mapel)`, `hitungBiaya()`, `isLunas()`, `dimilikiOleh(User)`, `getStatus()`, `getJadwal()`, `getAbsensi()`, `konfirmasi()`, `tolak()`, `batalkan()`, `bayar(MetodePembayaran)`, `tambahAbsensi(...)`, `tambahRating(...)` | Raihan, Apta, Jonatannael, Ilyas |
 | Naufal | `BookingRepository.existsByJadwalId(Long)` | Izanaqi (R9) |
+| Naufal | `JwtService.buatToken(User)` (membuat token akses JWT saat login) | Raihan |
 | Jonatannael | `new Pembayaran(Booking)`, `proses(MetodePembayaran)`, `getStatus()`, `getJumlah()`; `MetodePembayaranFactory.buat(KodeMetode, DetailMetode)` | Naufal |
 | Jonatannael | `PembayaranRepository.jumlahPendapatan()` (jumlah semua LUNAS) | Ilyas |
 | Ilyas | `new Rating(Booking, int, String)`; `RatingRepository.rataRataByMentorId(Long)` | Naufal, Apta |
@@ -95,7 +96,7 @@ Pembagian tanggung jawab di `Booking` (Naufal): method `bayar`, `tambahAbsensi`,
 - [ ] **T1.4 AuthService dan controller:** `POST /auth/register` (R1, R2: hanya SISWA/MENTOR, email unik tanpa membedakan huruf besar/kecil), `POST /auth/login` (menolak user nonaktif), `GET /me` (mengembalikan data user + `menu`), `PUT /me`, `PUT /me/password`.
 - [ ] **T1.5 Admin awal:** `AdminSeeder` membuat akun admin dari `ADMIN_EMAIL`/`ADMIN_PASSWORD` bila belum ada. (Class `Admin` dibuat Ilyas; koordinasikan konstruktornya.)
 - [ ] **T1.6 Absensi:** entity `Absensi` (`status`, `catatan`, `dicatatPada`, relasi satu-satu ke `Booking`, unik per booking), konstruktor `Absensi(Booking, StatusAbsensi, String)`; migrasi; `POST /bookings/{id}/absensi` memanggil `mentor.catatAbsensi(...)` milik Apta.
-- [ ] **T1.7 Frontend (ikuti `DESIGN.md`):** halaman login, registrasi (pilih peran), ubah profil dan password; `AuthContext`, `ProtectedRoute` berdasarkan role; komponen `AbsensiForm` yang dipasang Naufal di halaman permintaan booking mentor.
+- [ ] **T1.7 Frontend (ikuti `DESIGN.md`):** halaman login, registrasi (pilih peran), ubah profil dan password; komponen `AbsensiForm` yang dipasang Naufal di halaman permintaan booking mentor.
 - [ ] **T1.8 Test:** `cocokPassword` benar/salah; `ubahPassword` menolak password lama salah; registrasi menolak email ganda dan peran ADMIN; login user nonaktif ditolak; absensi ditolak jika belum lunas/bukan milik mentor/ganda (R19).
 
 **Dependensi:** `Booking` (Naufal) untuk T1.6; `Mentor.catatAbsensi` (Apta); `Admin` (Ilyas) untuk T1.5.
