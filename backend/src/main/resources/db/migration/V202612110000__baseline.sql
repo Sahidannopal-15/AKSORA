@@ -1,0 +1,2 @@
+-- Baseline Flyway: migrasi ini tidak membuat tabel.
+-- Tabel fitur dibuat pada migrasi tersendiri agar tidak bentrok antaranggota.
