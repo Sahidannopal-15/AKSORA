@@ -148,23 +148,26 @@ classDiagram
         -String nama
         -String email
         -String passwordHash
-        #Role role
         -boolean aktif
         +cocokPassword(String raw, PasswordEncoder enc) boolean
         +ubahProfil(String nama) void
         +ubahPassword(String lama, String baru, PasswordEncoder enc) void
+        +ubahStatusAktif(Admin pelaku, boolean aktif) void
+        +getRole() Role*
         +getMenuDashboard() List~String~*
     }
     class Siswa {
         -Jenjang jenjang
         -String sekolah
-        +buatBooking(Jadwal j, Mapel m) Booking
+        +buatBooking(Jadwal j, Mapel m, List~Booking~ bookingAktif) Booking
+        +batalkanBooking(Booking b) void
+        +bayarBooking(Booking b, MetodePembayaran metode) Pembayaran
         +beriRating(Booking b, int skor, String ulasan) Rating
         +getMenuDashboard() List~String~
     }
     class Mentor {
         -String bio
-        -BigDecimal tarifPerJam
+        -BigDecimal tarifPerJam (boleh kosong)
         -boolean terverifikasi
         -Set~Mapel~ daftarMapel
         -List~Jadwal~ daftarJadwal
@@ -176,6 +179,10 @@ classDiagram
         +tolakBooking(Booking b) void
         +catatAbsensi(Booking b, StatusAbsensi s, String catatan) Absensi
         +mengajar(Mapel m) boolean
+        +isProfilLengkap() boolean
+        +isTerverifikasi() boolean
+        +verifikasi(Admin pelaku) void
+        +cabutVerifikasi(Admin pelaku) void
         +getMenuDashboard() List~String~
     }
     class Admin {
@@ -240,18 +247,27 @@ classDiagram
     class Qris {
         -String kodeQr
     }
+    class DetailMetode {
+        <<record>>
+        String namaPenyedia
+        String nomor
+    }
+    class MetodePembayaranFactory {
+        +buat(KodeMetode kode, DetailMetode detail) MetodePembayaran$
+    }
     class Absensi {
         -Long id
         -StatusAbsensi status
         -String catatan
         -LocalDateTime dicatatPada
+        +isHadir() boolean
     }
     class Rating {
         -Long id
         -int skor
         -String ulasan
         -LocalDateTime dibuatPada
-        +isSkorValid() boolean
+        +isSkorValid(int skor) boolean$
     }
     class Kelas {
         -Long id
@@ -279,6 +295,9 @@ classDiagram
     MetodePembayaran <|.. TransferBank
     MetodePembayaran <|.. EWallet
     MetodePembayaran <|.. Qris
+    MetodePembayaranFactory ..> MetodePembayaran : membuat
+    MetodePembayaranFactory ..> DetailMetode : membaca
+    Admin ..> Mentor : memverifikasi
 ```
 
 ### 4.1 Enum
@@ -293,6 +312,7 @@ classDiagram
 | `StatusAbsensi` | HADIR, TIDAK_HADIR, IZIN |
 | `KodeMetode` | TRANSFER_BANK, E_WALLET, QRIS |
 
+`Jenjang` memiliki method `cocokDengan(Jenjang lain)`: benar bila kedua jenjang sama atau salah satunya `UMUM`. Method ini dipakai R6 (pencarian), R10 (booking), dan R23 (kelas), sehingga aturan kecocokan jenjang hanya ada di satu tempat. `DetailMetode` adalah `record` (`namaPenyedia`, `nomor`) yang diisi dari request pembayaran dan hanya dibaca `MetodePembayaranFactory`; tidak disimpan.
 ### 4.2 Perubahan dari TutorKu (dan alasannya)
 
 | # | Di TutorKu | Di desain ini | Alasan |
@@ -311,20 +331,29 @@ classDiagram
 | 12 | `jenjang : String` di tiga tempat | enum `Jenjang` | Mencegah salah ketik dan memudahkan filter. |
 | 13 | `Admin.lihatLaporan(): String` | `AdminService.lihatLaporan()` mengembalikan DTO `LaporanPlatform` | Laporan butuh query agregat, bukan perilaku domain. |
 | 14 | `Siswa.cariMentor()` | Pindah ke `MentorPencarianService.cari(mapelId, jenjang)` di `com.aksora.mentor.pencarian` | Pencarian adalah query ke database; objek domain tidak boleh memanggil repository. |
-| 15 | `User.getMenuDashboard()` | Dipertahankan sebagai method abstract | Satu-satunya method abstract `User`, sekaligus contoh polimorfisme: tiap peran menghasilkan daftar ID menu berbeda (bagian 9.3) yang dipakai frontend. |
+| 15 | `User.getMenuDashboard()` | Dipertahankan sebagai method abstract | Bersama `getRole()`, method abstract `User`; sekaligus contoh polimorfisme: tiap peran menghasilkan daftar ID menu berbeda (bagian 9.3) yang dipakai frontend. |
 | 16 | `Kelas` berdiri sendiri | Dipertahankan sebagai fitur kecil terpisah | Tidak terhubung ke `Booking` (kelas = kelompok belajar yang dikelola mentor). Tidak diperluas agar tidak melebar. |
 | 17 | `StatusAbsensi` dipakai tetapi tidak didefinisikan | Didefinisikan (HADIR, TIDAK_HADIR, IZIN) | Dibutuhkan agar absensi bisa diimplementasikan. |
-
+| 18 | Atribut `User.role` (`#Role role`) dan kolom pembeda `role` | Atribut dihapus; diganti method abstract `getRole()` pada `User` yang di-override tiap subclass | Menghilangkan dua sumber kebenaran (atribut dan discriminator). Role diturunkan dari tipe objek, contoh polimorfisme yang bermakna di domain. |
+| 19 | Setter publik untuk `terverifikasi` dan `aktif` | Diganti `Mentor.verifikasi(Admin)`, `Mentor.cabutVerifikasi(Admin)`, `User.ubahStatusAktif(Admin, boolean)` | Setter publik membiarkan siapa pun mengubah status dan melanggar encapsulation serta R22. Parameter bertipe `Admin` membuat hanya admin yang dapat memanggilnya; `ubahStatusAktif` menolak admin yang menonaktifkan dirinya sendiri. |
+| 20 | Pemeriksaan pelaku tersebar (sebagian di service, sebagian di domain) | Semua aksi aktor lewat method pintu masuk pada class aktor: `Siswa.buatBooking/batalkanBooking/bayarBooking/beriRating`, `Mentor.konfirmasiBooking/tolakBooking/catatAbsensi`; service hanya memuat entity dan memanggilnya | Satu aturan yang konsisten; logika hak akses terlihat di class domain, bukan di service. |
+| 21 | `Rating.isSkorValid()` tanpa argumen | `isSkorValid(int skor)` statis, dipakai konstruktor | Konstruktor sudah menolak skor tidak valid, sehingga versi tanpa argumen selalu benar. |
+| 22 | `Booking` memeriksa status enum absensi sendiri | `Absensi.isHadir()` | Perilaku ada di class pemilik data (R20). |
+| 23 | `MetodePembayaranFactory` dan `DetailMetode` hanya disebut di teks | Masuk diagram | Diagram menjadi acuan lengkap bagi Jonatannael. |
+| 24 | Siswa dapat memesan dua slot yang waktunya bertumpang tindih | `Siswa.buatBooking` menerima daftar booking aktif siswa dan memakai `Jadwal.isBentrok` | Menutup celah aturan bisnis (R10); `isBentrok` dipakai ulang tanpa duplikasi. |
+| 25 | `Admin.kelolaUser()` | `Admin.ubahStatusUser(User, boolean)` yang memanggil `User.ubahStatusAktif(Admin, boolean)`; daftar user lewat `AdminService` | Nama dan parameter dibuat konkret agar dapat diuji (R22). |
+| 26 | `Mentor./ratingRataRata` (atribut turunan) | Tidak menjadi atribut `Mentor`; dihitung dengan query rata-rata di `RatingRepository` (R21) dan dimuat ke DTO pencarian dan profil | Domain tidak boleh memanggil repository, dan rating tersimpan di bawah `Booking`, bukan di `Mentor`. Sifat "turunan, tidak disimpan" tetap dipertahankan. |
+| 27 | `MetodePembayaran` (interface) tanpa implementasi di diagram | Ditambah `TransferBank`, `EWallet`, `Qris` dan `MetodePembayaranFactory` | Interface tanpa implementor tidak memperlihatkan polimorfisme. |
 ### 4.3 Pemetaan konsep OOP
 
 | Konsep | Penerapan di kode |
 |---|---|
 | Class dan object | Seluruh entitas pada diagram; contoh objek dibuat lewat `mentor.tambahJadwal(...)`. |
-| Encapsulation | Semua atribut `private`/`protected`; perubahan hanya lewat method yang memvalidasi (misalnya `ubahProfil` menolak tarif ≤ 0). |
+| Encapsulation | Semua atribut `private`/`protected`; perubahan hanya lewat method yang memvalidasi (misalnya `ubahProfil` menolak tarif ≤ 0); status verifikasi dan aktif hanya berubah lewat method yang menerima `Admin`. |
 | Inheritance | `Siswa`, `Mentor`, `Admin` mewarisi `User`. Pemetaan JPA: `SINGLE_TABLE` dengan kolom pembeda `role`. |
-| Abstract class | `User` dengan method abstract `getMenuDashboard()`. |
+| Abstract class | `User` dengan method abstract `getRole()` dan `getMenuDashboard()`. |
 | Interface | `MetodePembayaran` dengan tiga implementasi. |
-| Polymorphism | `user.getMenuDashboard()` dan `metode.proses(jumlah)` dipanggil lewat tipe induk dengan perilaku berbeda per objek. |
+| Polymorphism | `user.getRole()`, `user.getMenuDashboard()`, dan `metode.proses(jumlah)` dipanggil lewat tipe induk dengan perilaku berbeda per objek. |
 | Asosiasi | Siswa–Booking, Mentor–Mapel, Mentor–Kelas, Booking–Jadwal, Booking–Mapel. |
 | Agregasi | Kelas–Siswa (siswa tetap ada tanpa kelas). |
 | Komposisi | Mentor–Jadwal; Booking–Pembayaran/Absensi/Rating (tidak berdiri sendiri tanpa pemiliknya). |
@@ -333,7 +362,7 @@ classDiagram
 
 | Tabel | Kolom penting | Catatan |
 |---|---|---|
-| `users` | id, nama, email (unik), password_hash, role, aktif; khusus siswa: jenjang, sekolah; khusus mentor: bio, tarif_per_jam, terverifikasi | `SINGLE_TABLE`; check constraint menjaga kolom wajib per role |
+| `users` | id, nama, email (unik), password_hash, role, aktif; khusus siswa: jenjang, sekolah; khusus mentor: bio, tarif_per_jam, terverifikasi | `SINGLE_TABLE` (kolom `role` = discriminator); `tarif_per_jam` boleh kosong sampai mentor mengisi profil, bila terisi harus > 0 (R3); check constraint menjaga kolom wajib per role |
 | `mapel` | id, nama, jenjang | unik (nama, jenjang) |
 | `mentor_mapel` | mentor_id, mapel_id | kunci primer gabungan |
 | `jadwal` | id, mentor_id, tanggal, jam_mulai, jam_selesai, status | check jam_selesai > jam_mulai |
@@ -371,11 +400,12 @@ Semua endpoint berawalan `/api`; respons JSON; kesalahan berformat seragam (`Pro
 
 - **Alur login:** `POST /api/auth/login` → `AuthService` mencari user lewat email, memanggil `user.cocokPassword(...)`, lalu `JwtService` membuat token. Server tidak menyimpan sesi (stateless).
 - **Token:** JWT bertanda tangan HS256; klaim `sub` (id user) dan `role`; berlaku 60 menit; tanpa refresh token (di luar cakupan). Logout hanya menghapus token di klien.
+- **User nonaktif:** `JwtAuthFilter` memuat user pada setiap permintaan dan menolak (401) bila `aktif = false`, sehingga token yang masih berlaku tidak dapat dipakai setelah akun dinonaktifkan (R2).
 - **Password:** BCrypt, minimal 8 karakter (R1). `passwordHash` tidak pernah masuk DTO respons maupun log.
 - **Otorisasi berlapis:**
   1. Path: `/api/auth/**` publik; `/api/admin/**` hanya ADMIN; `/api/mentor/**` hanya MENTOR; `/api/siswa/**` hanya SISWA; selain itu harus login.
   2. Method: `@PreAuthorize` pada endpoint yang membatasi peran.
-  3. Kepemilikan: service memeriksa bahwa objek milik pemanggil lewat method domain (`booking.dimilikiOleh(user)`, `jadwal.getMentor()`), bukan hanya lewat peran.
+  3. Kepemilikan: diperiksa di method pintu masuk pada class aktor (`siswa.batalkanBooking(b)`, `mentor.konfirmasiBooking(b)`) lewat `booking.dimilikiOleh(user)` dan `jadwal.getMentor()`, bukan hanya lewat peran. Service hanya memuat entity lalu memanggil method itu.
 - **Pengecualian publik:** `GET /api/mapel` dibuka untuk semua (katalog mapel); `POST`, `PUT`, dan `DELETE` pada mapel tetap sesuai peran — ADMIN untuk mengelola mapel.
 - **CORS:** hanya origin dari `CORS_ORIGINS` (bawaan dev `http://localhost:5173`).
 - **Rahasia:** `JWT_SECRET`, kredensial database, dan kredensial admin dari variabel lingkungan; berkas `.env` tidak pernah di-commit.
