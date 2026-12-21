@@ -69,6 +69,9 @@ Untuk menjalankan satu class:
 - User bawaan Spring (password acak yang dicetak di log) nonaktif lewat
   `spring.autoconfigure.exclude` di `application.properties`. `PasswordEncoder` BCrypt disediakan sebagai bean.
 - Test memakai secret khusus di `src/test/resources/application.properties`, bukan `JWT_SECRET` produksi.
+- `GET /api/mapel` publik (T2.2): `SecurityConfig` mengizinkan hanya method GET di path itu, dan
+  `JwtAuthFilter` melewati token rusak/kedaluwarsa untuk GET /api/mapel. POST/PUT/DELETE di /api/mapel
+  tetap butuh token dan mengikuti aturan login.
 
 ## TODO (bukan bagian F0-C)
 

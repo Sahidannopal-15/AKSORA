@@ -2,6 +2,7 @@ package com.aksora.security;
 
 import java.time.Clock;
 import java.util.List;
+import org.springframework.http.HttpMethod;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -43,7 +44,9 @@ public class SecurityConfig {
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        // Publik: auth, dokumentasi OpenAPI/Swagger, dan halaman error.
+                        // Publik: auth, daftar mapel (T2.2, hanya GET), dokumentasi OpenAPI/Swagger, dan halaman error.
+                        // Urutan penting: GET /api/mapel diletakkan sebelum aturan "sisanya harus login".
+                        .requestMatchers(HttpMethod.GET, "/api/mapel").permitAll()
                         .requestMatchers("/api/auth/**",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",

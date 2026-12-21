@@ -34,4 +34,14 @@ public class TestSecurityController {
     public String terlogin() {
         return "terlogin";
     }
+
+    @GetMapping("/api/mapel")
+    public String daftarMapel() {
+        return "mapel";
+    }
+
+    @org.springframework.web.bind.annotation.PostMapping("/api/mapel")
+    public String tambahMapel() {
+        return "mapel-ditambah";
+    }
 }

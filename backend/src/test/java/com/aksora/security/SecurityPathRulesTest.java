@@ -1,6 +1,7 @@
 package com.aksora.security;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -35,6 +36,40 @@ class SecurityPathRulesTest {
 
     @Value("${jwt.secret}")
     private String jwtSecret;
+
+    @Test
+    void daftarMapelTanpaTokenTidakMemberikan401Atau403() throws Exception {
+        mockMvc.perform(get("/api/mapel"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("mapel"));
+    }
+
+    @Test
+    void daftarMapelDenganTokenRusakTidakMemberikan401Atau403() throws Exception {
+        mockMvc.perform(get("/api/mapel")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer bukan.token.aturan"))
+                .andExpect(status().isOk())
+                .andExpect(content().string("mapel"));
+    }
+
+    @Test
+    void daftarMapelDenganTokenKedaluwarsaTidakMemberikan401Atau403() throws Exception {
+        Clock masaLalu = Clock.fixed(Instant.parse("2020-01-01T00:00:00Z"), ZoneOffset.UTC);
+        JwtService penerbit = new JwtService(jwtSecret, 60, masaLalu);
+        String token = penerbit.buatToken("10", Role.SISWA);
+
+        mockMvc.perform(get("/api/mapel")
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(content().string("mapel"));
+    }
+
+    @Test
+    void tambahMapelTanpaTokenTetap401() throws Exception {
+        mockMvc.perform(post("/api/mapel"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401));
+    }
 
     @Test
     void endpointAuthPublikTidakPerluToken() throws Exception {

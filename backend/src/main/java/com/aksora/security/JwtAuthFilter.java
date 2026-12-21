@@ -8,6 +8,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -22,13 +23,15 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * dan peran dari klaim token.
  *
  * <p>Token rusak atau kedaluwarsa menghasilkan 401 ProblemDetail, kecuali di
- * login/registrasi yang harus tetap bisa dipakai meski klien menyimpan token lama.
- * Tanpa token, permintaan dilanjutkan anonim dan pintu autentikasi menghasilkan
- * 401 ProblemDetail untuk path yang terlindungi.</p>
+  * login/registrasi dan pada {@code GET /api/mapel} yang harus tetap bisa dipakai
+  * (T2.2). Tanpa token, permintaan dilanjutkan anonim dan pintu autentikasi
+  * menghasilkan 401 ProblemDetail untuk path yang terlindungi.</p>
  */
 public class JwtAuthFilter extends OncePerRequestFilter {
 
     private static final String SCHEMA_BEARER = "Bearer";
+
+    /** Token rusak tidak ditolak: login, registrasi, dan GET /api/mapel publik (T2.2). */
     private static final String[] PATH_LOGIN_DAN_REGISTER = {"/api/auth/login", "/api/auth/register"};
 
     private final JwtService jwtService;
@@ -62,7 +65,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             chain.doFilter(request, response);
         } catch (JwtTokenInvalidException ex) {
             SecurityContextHolder.clearContext();
-            if (isLoginAtauRegister(request.getRequestURI())) {
+            if (isPublikTanpaToken(request.getRequestURI(), request.getMethod())) {
                 chain.doFilter(request, response);
                 return;
             }
@@ -78,13 +81,17 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 && Character.isWhitespace(header.charAt(SCHEMA_BEARER.length()));
     }
 
-    private static boolean isLoginAtauRegister(String uri) {
+    /**
+     * Login, registrasi, dan GET /api/mapel tetap diproses bila token tidak valid.
+     * POST/PUT/DELETE di path ini tetap ditolak 401.
+     */
+    private static boolean isPublikTanpaToken(String uri, String method) {
         for (String path : PATH_LOGIN_DAN_REGISTER) {
             if (uri.equals(path) || uri.startsWith(path + "/")) {
                 return true;
             }
         }
-        return false;
+        return HttpMethod.GET.matches(method) && uri.equals("/api/mapel");
     }
 
     private static ProblemDetail masalah401(String detail) {
