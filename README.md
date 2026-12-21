@@ -19,7 +19,7 @@ Tugas Besar Pemrograman Berorientasi Objek, Kelompok 1, S1 Teknologi Informasi, 
 | F9 | Administrasi: verifikasi mentor, kelola pengguna dan mapel, laporan platform |
 | F10 | Kelas yang dikelola mentor |
 
-Rincian dan aturan bisnisnya ada di [`PRD.md`](PRD.md).
+Rincian dan aturan bisnisnya ada di [`docs/PRD.md`](docs/PRD.md).
 
 ## Teknologi
 
@@ -64,7 +64,7 @@ Akun admin dibuat otomatis saat backend pertama kali berjalan dari `ADMIN_EMAIL`
 
 ### Variabel lingkungan
 
-Daftar lengkap ada di [`ARCHITECTURE.md`](ARCHITECTURE.md) bagian 10. Berkas `.env` tidak boleh di-commit.
+Daftar lengkap ada di [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) bagian 10. Berkas `.env` tidak boleh di-commit.
 
 ## Mencoba alur penuh
 
@@ -90,19 +90,27 @@ cd frontend && npm run lint
 aksora/
 ├── backend/       # Spring Boot; satu paket per fitur di com.aksora
 ├── frontend/      # React + Vite; satu folder per fitur di src/features
+├── docs/          # dokumen proyek
+│   ├── PRD.md
+│   ├── ARCHITECTURE.md
+│   ├── DESIGN.md
+│   ├── TASK.md
+│   ├── CLAUDE.md
+│   └── plans/
 ├── docker-compose.yml
-├── PRD.md  ARCHITECTURE.md  DESIGN.md  TASK.md  CLAUDE.md  README.md
+├── setup.sh
+└── README.md
 ```
 
 ## Dokumen
 
 | Dokumen | Isi |
 |---|---|
-| [`PRD.md`](PRD.md) | Tujuan, fitur, aturan bisnis, kriteria selesai |
-| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Arsitektur, class diagram, model data, API, keamanan, pengujian |
-| [`DESIGN.md`](DESIGN.md) | Identitas visual, token warna 60-30-10, komponen, layar, bahasa antarmuka |
-| [`TASK.md`](TASK.md) | Pembagian kerja per anggota dan kontrak antaranggota |
-| [`CLAUDE.md`](CLAUDE.md) | Aturan kerja untuk Claude Code |
+| [`docs/PRD.md`](docs/PRD.md) | Tujuan, fitur, aturan bisnis, kriteria selesai |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Arsitektur, class diagram, model data, API, keamanan, pengujian |
+| [`docs/DESIGN.md`](docs/DESIGN.md) | Identitas visual, token warna 60-30-10, komponen, layar, bahasa antarmuka |
+| [`docs/TASK.md`](docs/TASK.md) | Pembagian kerja per anggota dan kontrak antaranggota |
+| [`docs/CLAUDE.md`](docs/CLAUDE.md) | Aturan kerja untuk Claude Code |
 
 ## Berkontribusi
 

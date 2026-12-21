@@ -107,8 +107,16 @@ aksora/
 │       ├── main/resources/db/migration/   # migrasi Flyway
 │       └── test/java/com/aksora/    # struktur paket sama dengan main
 ├── frontend/                        # React + Vite (lihat bagian 9)
+├── docs/                            # dokumen proyek
+│   ├── PRD.md
+│   ├── ARCHITECTURE.md
+│   ├── DESIGN.md
+│   ├── TASK.md
+│   ├── CLAUDE.md
+│   └── plans/                       # rencana kerja
 ├── docker-compose.yml               # PostgreSQL untuk pengembangan
-├── PRD.md  ARCHITECTURE.md  DESIGN.md  TASK.md  CLAUDE.md  README.md
+├── setup.sh                         # setup project pertama
+└── README.md                        # dokumen pembuka
 ```
 
 Isi satu paket fitur (contoh `booking/`):
@@ -333,7 +341,7 @@ classDiagram
 | `kelas` | id, mentor_id, nama, jenjang | |
 | `kelas_siswa` | kelas_id, siswa_id | kunci primer gabungan |
 
-Skema dikelola lewat migrasi Flyway `V1__…sql` dan seterusnya; tidak memakai `ddl-auto` otomatis.
+Skema dikelola lewat migrasi Flyway `V<yyyyMMddHHmm>__<deskripsi>.sql` dan seterusnya; tidak memakai `ddl-auto` otomatis.
 
 ## 6. Kontrak API
 
@@ -365,6 +373,7 @@ Semua endpoint berawalan `/api`; respons JSON; kesalahan berformat seragam (`Pro
   1. Path: `/api/auth/**` publik; `/api/admin/**` hanya ADMIN; `/api/mentor/**` hanya MENTOR; `/api/siswa/**` hanya SISWA; selain itu harus login.
   2. Method: `@PreAuthorize` pada endpoint yang membatasi peran.
   3. Kepemilikan: service memeriksa bahwa objek milik pemanggil lewat method domain (`booking.dimilikiOleh(user)`, `jadwal.getMentor()`), bukan hanya lewat peran.
+- **Pengecualian publik:** `GET /api/mapel` dibuka untuk semua (katalog mapel); `POST`, `PUT`, dan `DELETE` pada mapel tetap sesuai peran — ADMIN untuk mengelola mapel.
 - **CORS:** hanya origin dari `CORS_ORIGINS` (bawaan dev `http://localhost:5173`).
 - **Rahasia:** `JWT_SECRET`, kredensial database, dan kredensial admin dari variabel lingkungan; berkas `.env` tidak pernah di-commit.
 
@@ -400,7 +409,7 @@ frontend/src/
 ├── layouts/        # AppShell (sidebar + bottom nav), AuthLayout
 ├── lib/            # format.js (rupiah, tanggal, jam), errors.js
 ├── routes/         # peta rute dan menu.js (id menu → label, path, ikon)
-└── styles/         # tokens.css (token desain), base.css
+└── styles/         # tokens.css (token desain)
 ```
 
 ### 9.2 Aturan
@@ -408,7 +417,7 @@ frontend/src/
 - **Data dari server:** `Axios` + hook `useAsync` sederhana; tanpa Redux. Status global hanya `AuthContext` (token dan data user).
 - **Klien API:** `client.js` membaca `VITE_API_URL`, menempelkan header `Authorization` dari `localStorage`, dan pada respons 401 menghapus token lalu mengarahkan ke login. Kesalahan dinormalkan menjadi `{ status, title, detail, errors }`.
 - **Rute per peran:** `/siswa/*`, `/mentor/*`, `/admin/*`, dibungkus `ProtectedRoute(role)`.
-- **Format tampilan:** semua uang dan waktu lewat `lib/format.js` (`Rp150.000`, `Kamis, 11 Des 2026`, `14.00–15.30`).
+- **Format tampilan:** semua uang dan waktu lewat `lib/format.js` (`Rp150.000`, `Jumat, 11 Des 2026`, `14.00–15.30`).
 - **Satu folder fitur = satu pemilik**, sama seperti backend.
 
 ### 9.3 Kontrak menu (polimorfisme `getMenuDashboard()`)

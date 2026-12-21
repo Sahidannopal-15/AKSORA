@@ -235,7 +235,7 @@ Menampilkan slot mentor per hari. Dipakai di detail mentor (siswa memilih) dan k
 | Terisi | Latar berpola garis miring Grafit pudar, label "Terisi" | Tidak dapat dipilih |
 | Sudah lewat | Teks Grafit pudar, tanpa garis tebal, label "Lewat" | Tidak dapat dipilih |
 
-Implementasi: tiap slot adalah `<button>` dengan `aria-pressed`, nama aksesibel lengkap ("Kamis 11 Desember, 14.00 sampai 15.30, tersedia"); slot Terisi adalah `<button disabled>` dengan label teks, bukan hanya pola. Navigasi dengan Tab; tidak ada aksi yang hanya bisa lewat seret. Di layar sempit, papan berubah menjadi **daftar per hari** dengan tab hari (tanpa gulir horizontal).
+Implementasi: tiap slot adalah `<button>` dengan `aria-pressed`, nama aksesibel lengkap ("Jumat 11 Desember, 14.00 sampai 15.30, tersedia"); slot Terisi adalah `<button disabled>` dengan label teks, bukan hanya pola. Navigasi dengan Tab; tidak ada aksi yang hanya bisa lewat seret. Di layar sempit, papan berubah menjadi **daftar per hari** dengan tab hari (tanpa gulir horizontal).
 
 ### 4.5 Baris daftar (pengganti kartu)
 
@@ -332,7 +332,7 @@ Keterangan warna pada sketsa: `[Merah]` = tombol Utama; sidebar dan teks = Grafi
  Booking saya
  ───────────────────────────────────────────────────────────────
  Matematika SMA, Rina Sari                [Dikonfirmasi]
- Kamis, 11 Des 2026, 14.00–15.30          Rp127.500
+ Jumat, 11 Des 2026, 14.00–15.30          Rp127.500
  Menunggu pembayaran                      [Merah: Bayar Rp127.500]
  ───────────────────────────────────────────────────────────────
  Fisika SMA, Rina Sari                    [Selesai]
@@ -344,7 +344,7 @@ Keterangan warna pada sketsa: `[Merah]` = tombol Utama; sidebar dan teks = Grafi
 
 ```
  Bayar sesi
- Matematika SMA bersama Rina Sari, Kamis 11 Des, 14.00–15.30
+ Matematika SMA bersama Rina Sari, Jumat 11 Des, 14.00–15.30
 
  Rincian     Tarif Rp85.000 per jam × 1,5 jam          Rp127.500
              Total                                      Rp127.500
@@ -361,7 +361,7 @@ Keterangan warna pada sketsa: `[Merah]` = tombol Utama; sidebar dan teks = Grafi
  Permintaan
  ───────────────────────────────────────────────────────────────
  Budi, kelas 11   Matematika SMA           [Menunggu konfirmasi]
- Kamis, 11 Des 2026, 14.00–15.30           [Tolak] [Merah: Konfirmasi]
+ Jumat, 11 Des 2026, 14.00–15.30           [Tolak] [Merah: Konfirmasi]
  ───────────────────────────────────────────────────────────────
  Sesi dikonfirmasi dan lunas               [Catat absensi]
 ```
@@ -424,7 +424,7 @@ Laporan admin ditampilkan sebagai **daftar baris berlabel** (total siswa, total 
 - Huruf kapital biasa (kalimat), kata kerja aktif, tanpa basa-basi. Tombol menyebut apa yang terjadi: "Pesan sesi", bukan "Kirim" atau "OK".
 - Satu aksi memakai satu nama di seluruh alur: tombol, judul dialog, dan toast memakai kata kerja yang sama.
 - Kesalahan menjelaskan apa yang terjadi dan apa yang bisa dilakukan; tidak minta maaf dan tidak samar.
-- Format: uang `Rp127.500` (`Intl.NumberFormat("id-ID")`), tanggal `Kamis, 11 Des 2026`, jam `14.00–15.30`, durasi `90 menit`, rating `4,8 dari 5`.
+- Format: uang `Rp127.500` (`Intl.NumberFormat("id-ID")`), tanggal `Jumat, 11 Des 2026`, jam `14.00–15.30`, durasi `90 menit`, rating `4,8 dari 5`.
 
 ### 7.2 Nama aksi
 
