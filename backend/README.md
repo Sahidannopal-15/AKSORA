@@ -53,3 +53,27 @@ Untuk menjalankan satu class:
 - `src/main/java/com/aksora/common` — enum, exception domain, dan peta error ke `ProblemDetail`.
 - `src/main/java/com/aksora/mapel` — entity contoh `Mapel` dan repositorynya.
 - `src/main/resources/db/migration` — migrasi Flyway.
+
+## Keamanan (F0-C)
+
+- JWT akses HS256 di `src/main/java/com/aksora/security`: `JwtService` (membuat dan memvalidasi token,
+  klaim `sub` dan `role`), `JwtAuthFilter` (header `Authorization: Bearer`), dan `SecurityConfig`
+  (stateless, CSRF nonaktif, `@EnableMethodSecurity`, CORS hanya dari `CORS_ORIGINS`, aturan path
+  `/api/auth/**` publik, `/api/admin/**` ADMIN, `/api/mentor/**` MENTOR, `/api/siswa/**` SISWA, sisanya login).
+- Pustaka JWT: `spring-security-oauth2-jose` (Nimbus) yang sudah dikelola BOM Spring Boot 4.1
+  dan kompatibel dengan Jackson 3 sebagai default Boot 4.1; tidak menambah Jackson kedua.
+- `JWT_SECRET` diambil dari lingkungan dan wajib minimal 32 byte; bila kosong atau terlalu pendek,
+  aplikasi gagal start dengan pesan jelas. `JWT_EXPIRES_MINUTES` bawaan 60. Tidak ada refresh token.
+- Token rusak, salah tanda tangan, atau kedaluwarsa → 401 `ProblemDetail`; peran yang tidak cocok →
+  403 `ProblemDetail`, format sama dengan `GlobalExceptionHandler`.
+- User bawaan Spring (password acak yang dicetak di log) nonaktif lewat
+  `spring.autoconfigure.exclude` di `application.properties`. `PasswordEncoder` BCrypt disediakan sebagai bean.
+- Test memakai secret khusus di `src/test/resources/application.properties`, bukan `JWT_SECRET` produksi.
+
+## TODO (bukan bagian F0-C)
+
+- `JwtService.buatToken(User)` belum dibuat. Begitu class `User` milik Raihan ada di `main`, tambahkan
+  method yang memanggil `buatToken(user.getId().toString(), user.getRole())`; `AuthService` Raihan
+  memakainya saat login.
+- Aturan path di `SecurityConfig` hanya memeriksa peran. Service fitur tetap perlu memeriksa
+  kepemilikan (`booking.dimilikiOleh(user)`, `jadwal.getMentor()`), karena peran saja tidak cukup.
