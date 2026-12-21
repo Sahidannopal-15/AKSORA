@@ -129,12 +129,14 @@ Detail tugas, urutan kerja, dan dependensi ada di `TASK.md`.
 
 | Anggota | Fitur | Class milik |
 |---|---|---|
-| Raihan Ziyadh Abbywiki | F1 Registrasi/login, F7 Absensi | `User`, `Siswa`, `Absensi`, `StatusAbsensi`, modul `security` |
-| Kedung Apta Fortino T | F2 Profil mentor dan mapel, F3 Pencarian | `Mentor`, `Mapel`, `Jenjang` |
-| Izanaqi Ajwad Albar | F4 Jadwal, F10 Kelas | `Jadwal`, `StatusJadwal`, `Kelas` |
-| Muhammad Naufal Sahidan | F5 Booking dan konfirmasi | `Booking`, `StatusBooking` |
-| Jonatannael Panjaitan | F6 Pembayaran | `Pembayaran`, `MetodePembayaran`, `TransferBank`, `EWallet`, `Qris`, `MetodePembayaranFactory`, `StatusPembayaran`, `KodeMetode` |
+| Raihan Ziyadh Abbywiki | F1 Registrasi/login | `User`, `Siswa` |
+| Kedung Apta Fortino T | F2 Profil mentor dan mapel | `Mentor`, `MentorRepository`, `Mapel`, `Jenjang` |
+| Izanaqi Ajwad Albar | F4 Jadwal mentor | `Jadwal`, `StatusJadwal` |
+| Muhammad Naufal Sahidan | F3 Pencarian, F5 Booking dan konfirmasi, F7 Absensi dan penyelesaian sesi | `Booking`, `StatusBooking`, `Absensi`, `StatusAbsensi`, `MentorPencarianService`, `MentorPencarianRepository`, DTO pencarian, modul `security` |
+| Jonatannael Panjaitan | F6 Pembayaran, F10 Kelas | `Pembayaran`, `MetodePembayaran`, `TransferBank`, `EWallet`, `Qris`, `MetodePembayaranFactory`, `StatusPembayaran`, `KodeMetode`, `Kelas` |
 | Arsyafandi Ilyasa | F8 Rating, F9 Administrasi | `Rating`, `Admin`, `LaporanPlatform` |
+
+F3 dibagi: `Mentor`, `MentorRepository`, dan profil tetap milik Apta; `MentorPencarianService`, `MentorPencarianRepository`, controller `GET /mentors`/`GET /mentors/{id}`, DTO, dan frontend `features/pencarian/` milik Naufal. `Mentor.catatAbsensi` tetap di class Mentor (Apta); pemanggilnya Naufal. Naufal tidak mengubah file yang milik Apta.
 
 ## 7. Risiko
 
