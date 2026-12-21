@@ -30,9 +30,9 @@ cd frontend && npm run build && npm run lint
 ## Aturan arsitektur (pendekatan "domain kaya, service tipis")
 
 1. **Aturan bisnis ada di class domain** (`Booking.konfirmasi()`, `Jadwal.isBentrok()`), bukan di controller atau service. Entity yang hanya berisi getter/setter dianggap salah.
-2. **Service** hanya: `@Transactional`, memuat entity, memeriksa siapa pelakunya, memanggil method domain, menyimpan. **Controller** hanya: validasi DTO, memanggil service, memetakan respons.
+2. **Service** hanya: `@Transactional`, memuat entity, memanggil method domain, menyimpan. Pemeriksaan siapa pelakunya ada di method pintu masuk pada class aktor (`Siswa`/`Mentor`, misalnya `siswa.batalkanBooking(b)`), bukan di service. **Controller** hanya: validasi DTO, memanggil service, memetakan respons.
 3. Method domain menerima objek lain sebagai argumen; domain tidak memanggil repository dan tidak tahu HTTP.
-4. Tanpa Lombok. Atribut `private`, getter/setter eksplisit, konstruktor `protected` tanpa argumen hanya untuk JPA, konstruktor publik yang memvalidasi.
+4. Tanpa Lombok. Atribut `private`, getter/setter eksplisit, konstruktor `protected` tanpa argumen hanya untuk JPA, konstruktor publik yang memvalidasi. Setter hanya untuk atribut tanpa aturan; atribut yang punya aturan (status booking, verifikasi, aktif) berubah lewat method perilaku, bukan setter publik.
 5. Uang `BigDecimal`; tanggal dan jam `LocalDate`/`LocalTime` dengan zona Asia/Jakarta. Jangan pakai `double` untuk uang.
 6. Pelanggaran aturan bisnis: lempar `AturanBisnisException` (422), `DilarangException` (403), `TidakDitemukanException` (404). Pesan dalam bahasa Indonesia yang bisa tampil ke pengguna.
 7. Jangan membocorkan entity atau `passwordHash` ke respons; pakai `record` DTO.

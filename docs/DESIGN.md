@@ -447,9 +447,15 @@ Laporan admin ditampilkan sebagai **daftar baris berlabel** (total siswa, total 
 |---|---|
 | R1 email terpakai | Email ini sudah terdaftar. Masuk atau gunakan email lain. |
 | R3 tarif | Tarif harus lebih dari Rp0. |
+| R3 tarif kosong | Isi tarif per jam dulu supaya kamu bisa menambah jadwal. |
 | R7 jam terbalik | Jam selesai harus setelah jam mulai, dan durasi minimal 30 menit. |
 | R8 bentrok | Jam ini bertabrakan dengan jadwal lain di tanggal yang sama. |
 | R10 slot terisi | Slot ini baru saja dipesan orang lain. Pilih slot lain. |
+| R10 mentor | Mentor ini belum bisa dipesan. |
+| R10 jenjang | Mata pelajaran ini tidak sesuai dengan jenjangmu. |
+| R10 waktu | Kamu sudah punya booking di jam yang bertabrakan. |
+| R11/R15 lewat | Jadwal ini sudah lewat. |
+| R22 mapel | Mata pelajaran ini masih dipakai, jadi tidak bisa dihapus. |
 | R15 belum dikonfirmasi | Booking ini belum dikonfirmasi mentor, jadi belum bisa dibayar. |
 | R18 rekening | Nomor rekening harus 8–16 digit angka. |
 | R18 e-wallet | Nomor HP harus diawali 08 dan terdiri dari 10–13 digit. |
