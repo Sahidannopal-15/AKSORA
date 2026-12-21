@@ -398,17 +398,17 @@ Di ponsel, panel kiri hilang dan formulir memenuhi layar.
 |---|---|---|---|---|
 | Publik | `/masuk`, `/daftar` | Masuk dan mendaftar (pilih Siswa atau Mentor) | Field, ErrorSummary | Raihan |
 | Semua | `/akun` | Ubah nama dan kata sandi | Field | Raihan |
-| Siswa | `/siswa/mentor` | Cari mentor menurut mapel dan jenjang | Field, baris daftar, lencana Terverifikasi | Apta |
-| Siswa | `/siswa/mentor/:id` | Lihat profil, jadwal, ulasan; memesan sesi | Papan Jadwal, daftar ulasan | Apta, Izanaqi, Naufal, Ilyas |
+| Siswa | `/siswa/mentor` | Cari mentor menurut mapel dan jenjang | Field, baris daftar, lencana Terverifikasi | Naufal |
+| Siswa | `/siswa/mentor/:id` | Lihat profil, jadwal, ulasan; memesan sesi | Papan Jadwal, daftar ulasan | Naufal; Apta, Izanaqi, Ilyas (komponen) |
 | Siswa | `/siswa/booking` | Riwayat booking, batalkan, menuju bayar/ulasan | Baris daftar, lencana status | Naufal |
 | Siswa | `/siswa/booking/:id/bayar` | Memilih metode dan membayar | Field, RadioGroup, toast | Jonatannael |
 | Siswa | `/siswa/booking/:id/ulasan` | Memberi rating dan ulasan | Rating, Field | Ilyas |
 | Siswa | `/siswa/pembayaran` | Riwayat pembayaran | Tabel/daftar, lencana Lunas | Jonatannael |
-| Siswa | `/siswa/kelas` | Kelas yang diikuti | Baris daftar | Izanaqi |
+| Siswa | `/siswa/kelas` | Kelas yang diikuti | Baris daftar | Jonatannael |
 | Mentor | `/mentor/profil` | Mengubah bio, tarif, mapel | Field, daftar mapel | Apta |
 | Mentor | `/mentor/jadwal` | Menambah dan menghapus slot | Papan Jadwal, Field tanggal/jam | Izanaqi |
-| Mentor | `/mentor/permintaan` | Konfirmasi, tolak, catat absensi | Baris daftar, AbsensiForm | Naufal, Raihan |
-| Mentor | `/mentor/kelas` | Mengelola kelas dan anggota | Baris daftar, Field | Izanaqi |
+| Mentor | `/mentor/permintaan` | Konfirmasi, tolak, catat absensi | Baris daftar, AbsensiForm | Naufal |
+| Mentor | `/mentor/kelas` | Mengelola kelas dan anggota | Baris daftar, Field | Jonatannael |
 | Admin | `/admin/mentor` | Verifikasi dan cabut verifikasi mentor | Tabel, lencana | Ilyas |
 | Admin | `/admin/pengguna` | Aktif/nonaktifkan pengguna | Tabel, dialog konfirmasi | Ilyas |
 | Admin | `/admin/mapel` | Menambah, mengubah, menghapus mapel | Tabel, Field | Ilyas |

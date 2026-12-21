@@ -123,12 +123,12 @@ aksora/
 
 ## Tim
 
-| Anggota | Fitur |
-|---|---|
-| Raihan Ziyadh Abbywiki | F1 Registrasi/login, F7 Absensi |
-| Kedung Apta Fortino T | F2 Profil mentor dan mapel, F3 Pencarian |
-| Izanaqi Ajwad Albar | F4 Jadwal, F10 Kelas |
-| Muhammad Naufal Sahidan | F5 Booking |
-| Jonatannael Panjaitan | F6 Pembayaran |
-| Arsyafandi Ilyasa | F8 Rating, F9 Administrasi |
+| Anggota | Fitur | Fondasi proyek |
+|---|---|---|
+| Raihan Ziyadh Abbywiki | F1 Registrasi/login | — |
+| Kedung Apta Fortino T | F2 Profil mentor dan mapel | — |
+| Izanaqi Ajwad Albar | F4 Jadwal mentor | — |
+| Muhammad Naufal Sahidan | F3 Pencarian, F5 Booking dan konfirmasi, F7 Absensi dan penyelesaian sesi | Setup repo dan CI; fondasi backend (enum, exception, contoh entity, migrasi); fondasi frontend (token desain, komponen UI, layout); keamanan JWT |
+| Jonatannael Panjaitan | F6 Pembayaran, F10 Kelas | — |
+| Arsyafandi Ilyasa | F8 Rating, F9 Administrasi | — |
 # AKSORA

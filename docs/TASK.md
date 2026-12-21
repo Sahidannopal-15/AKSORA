@@ -6,11 +6,11 @@ Turunan dari dokumen lain: nomor aturan (R1–R23) dan fitur (F1–F10) mengacu 
 
 | Anggota | Fitur | Class milik | Fondasi minggu 1 |
 |---|---|---|---|
-| 1. Raihan Ziyadh Abbywiki | F1 Registrasi/login, F7 Absensi | `User`, `Siswa`, `Absensi`, `StatusAbsensi` | — |
-| 2. Kedung Apta Fortino T | F2 Profil mentor dan mapel, F3 Pencarian | `Mentor`, `Mapel`, `Jenjang` | — |
-| 3. Izanaqi Ajwad Albar | F4 Jadwal, F10 Kelas | `Jadwal`, `StatusJadwal`, `Kelas` | — |
-| 4. Muhammad Naufal Sahidan | F5 Booking dan konfirmasi | `Booking`, `StatusBooking` | Setup repo, project kosong, Docker Compose, CI; F0-A backend, F0-B frontend, F0-C keamanan |
-| 5. Jonatannael Panjaitan | F6 Pembayaran | `Pembayaran`, `MetodePembayaran`, `TransferBank`, `EWallet`, `Qris`, `MetodePembayaranFactory`, `StatusPembayaran`, `KodeMetode` | — |
+| 1. Raihan Ziyadh Abbywiki | F1 Registrasi/login | `User`, `Siswa` | — |
+| 2. Kedung Apta Fortino T | F2 Profil mentor dan mapel | `Mentor`, `MentorRepository`, `Mapel`, `Jenjang` | — |
+| 3. Izanaqi Ajwad Albar | F4 Jadwal mentor | `Jadwal`, `StatusJadwal` | — |
+| 4. Muhammad Naufal Sahidan | F3 Pencarian, F5 Booking dan konfirmasi, F7 Absensi dan penyelesaian sesi | `Booking`, `StatusBooking`, `Absensi`, `StatusAbsensi`, `MentorPencarianService`, `MentorPencarianRepository`, DTO pencarian, modul `security` | Setup repo, project kosong, Docker Compose, CI; F0-A backend, F0-B frontend, F0-C keamanan |
+| 5. Jonatannael Panjaitan | F6 Pembayaran, F10 Kelas | `Pembayaran`, `MetodePembayaran`, `TransferBank`, `EWallet`, `Qris`, `MetodePembayaranFactory`, `StatusPembayaran`, `KodeMetode`, `Kelas` | — |
 | 6. Arsyafandi Ilyasa | F8 Rating, F9 Administrasi | `Rating`, `Admin`, `LaporanPlatform` | — |
 
 Penugasan fondasi (kolom kanan) mengikuti keputusan kelompok: Naufal memegang F0-0, F0-A, F0-B, dan F0-C; boleh ditukar asal PIC-nya jelas.
@@ -67,89 +67,100 @@ Method dan class berikut dipakai orang lain. Signature-nya tetap.
 
 | Pemilik | Kontrak | Dipakai oleh |
 |---|---|---|
-| Raihan | `User` (abstract) dengan `getRole()`, `getMenuDashboard()` (daftar ID menu per peran: `ARCHITECTURE.md` 9.3); `Siswa.getJenjang()` | semua, Izanaqi (Kelas) |
-| Raihan | `new Absensi(Booking, StatusAbsensi, String)`, `Absensi.getStatus()`; enum `StatusAbsensi` | Naufal, Ilyas |
+| Raihan | `User` (abstract) dengan `getRole()`, `getMenuDashboard()` (daftar ID menu per peran: `ARCHITECTURE.md` 9.3); `Siswa.getJenjang()` | semua, Jonatannael (Kelas) |
+| Naufal | `new Absensi(Booking, StatusAbsensi, String)`, `Absensi.getStatus()`; enum `StatusAbsensi` | Naufal, Ilyas |
 | Apta | `Mentor.mengajar(Mapel)`, `Mentor.getTarifPerJam()`, `Mentor.setTerverifikasi(boolean)`, `Mentor.isTerverifikasi()` | Naufal, Ilyas |
 | Apta | `MapelRepository`, `Mapel` | Ilyas (CRUD admin), Naufal |
 | Izanaqi | `new Jadwal(Mentor, LocalDate, LocalTime, LocalTime)`, `isTersedia()`, `isBentrok(Jadwal)`, `tandaiDipesan()`, `bebaskan()`, `hitungDurasiMenit()`, `getMentor()` | Apta, Naufal |
 | Naufal | `new Booking(Siswa, Jadwal, Mapel)`, `hitungBiaya()`, `isLunas()`, `dimilikiOleh(User)`, `getStatus()`, `getJadwal()`, `getAbsensi()`, `konfirmasi()`, `tolak()`, `batalkan()`, `bayar(MetodePembayaran)`, `tambahAbsensi(...)`, `tambahRating(...)` | Raihan, Apta, Jonatannael, Ilyas |
 | Naufal | `BookingRepository.existsByJadwalId(Long)` | Izanaqi (R9) |
 | Naufal | `JwtService.buatToken(User)` (membuat token akses JWT saat login) | Raihan |
+| Naufal | `MentorPencarianService.cari(mapelId, jenjang)`; `MentorPencarianRepository` | Siswa (frontend F3), Naufal |
 | Jonatannael | `new Pembayaran(Booking)`, `proses(MetodePembayaran)`, `getStatus()`, `getJumlah()`; `MetodePembayaranFactory.buat(KodeMetode, DetailMetode)` | Naufal |
 | Jonatannael | `PembayaranRepository.jumlahPendapatan()` (jumlah semua LUNAS) | Ilyas |
-| Ilyas | `new Rating(Booking, int, String)`; `RatingRepository.rataRataByMentorId(Long)` | Naufal, Apta |
+| Ilyas | `new Rating(Booking, int, String)`; `RatingRepository.rataRataByMentorId(Long)` | Naufal (F3 pencarian) |
 
-Pembagian tanggung jawab di `Booking` (Naufal): method `bayar`, `tambahAbsensi`, `tambahRating` hanya menjaga **syarat status** (R15, R19, R20), lalu membuat objek anaknya lewat konstruktor milik anggota lain. Pemeriksaan "siapa pelakunya" dilakukan oleh pintu masuk: `Siswa.beriRating`, `Mentor.catatAbsensi`, atau service untuk pembayaran.
+Pembagian tanggung jawab di `Booking` (Naufal): method `bayar`, `tambahAbsensi`, `tambahRating` hanya menjaga **syarat status** (R15, R19, R20), lalu membuat objek anaknya lewat konstruktor milik anggota lain (`Pembayaran` Jonatannael, `Rating` Ilyas) atau milik Naufal (`Absensi`). Pemeriksaan "siapa pelakunya" dilakukan oleh pintu masuk: `Siswa.beriRating` (Ilyas), `Mentor.catatAbsensi` (Apta), atau service untuk pembayaran (Naufal).
 
 ## 5. Tugas per anggota
 
 ### Anggota 1 — Raihan Ziyadh Abbywiki
 
-**Fitur:** F1 Registrasi, login, ubah akun · F7 Absensi dan penyelesaian sesi
-**Aturan yang dimiliki:** R1, R2, R19
+**Fitur:** F1 Registrasi, login, ubah akun
+**Aturan yang dimiliki:** R1, R2
 
-**Output yang diharapkan:** Siswa dan Mentor bisa daftar dan login dengan role yang benar; user nonaktif ditolak; mentor dapat mencatat absensi dan booking menjadi SELESAI.
+**Output yang diharapkan:** Siswa dan Mentor bisa daftar dan login dengan role yang benar; user nonaktif ditolak.
 
 - [ ] **T1.1 User (abstract):** atribut private `id, nama, email, passwordHash, aktif`, `#role`; konstruktor protected; getter; `cocokPassword(raw, encoder)`, `ubahProfil(nama)`, `ubahPassword(lama, baru, encoder)` (menolak password lama yang salah, R1); `getMenuDashboard()` abstract. Pemetaan JPA `SINGLE_TABLE` dengan `@DiscriminatorColumn(name="role")`.
 - [ ] **T1.2 Siswa:** atribut `jenjang`, `sekolah`; override `getMenuDashboard()` (ID menu SISWA, `ARCHITECTURE.md` 9.3); `buatBooking(jadwal, mapel)` mengembalikan `new Booking(this, jadwal, mapel)`; `beriRating(booking, skor, ulasan)` memeriksa `booking.dimilikiOleh(this)` lalu memanggil `booking.tambahRating(...)`.
 - [ ] **T1.3 Migrasi** tabel `users` termasuk check constraint kolom wajib per role.
 - [ ] **T1.4 AuthService dan controller:** `POST /auth/register` (R1, R2: hanya SISWA/MENTOR, email unik tanpa membedakan huruf besar/kecil), `POST /auth/login` (menolak user nonaktif), `GET /me` (mengembalikan data user + `menu`), `PUT /me`, `PUT /me/password`.
 - [ ] **T1.5 Admin awal:** `AdminSeeder` membuat akun admin dari `ADMIN_EMAIL`/`ADMIN_PASSWORD` bila belum ada. (Class `Admin` dibuat Ilyas; koordinasikan konstruktornya.)
-- [ ] **T1.6 Absensi:** entity `Absensi` (`status`, `catatan`, `dicatatPada`, relasi satu-satu ke `Booking`, unik per booking), konstruktor `Absensi(Booking, StatusAbsensi, String)`; migrasi; `POST /bookings/{id}/absensi` memanggil `mentor.catatAbsensi(...)` milik Apta.
-- [ ] **T1.7 Frontend (ikuti `DESIGN.md`):** halaman login, registrasi (pilih peran), ubah profil dan password; komponen `AbsensiForm` yang dipasang Naufal di halaman permintaan booking mentor.
-- [ ] **T1.8 Test:** `cocokPassword` benar/salah; `ubahPassword` menolak password lama salah; registrasi menolak email ganda dan peran ADMIN; login user nonaktif ditolak; absensi ditolak jika belum lunas/bukan milik mentor/ganda (R19).
+- [ ] **T1.7 Frontend (ikuti `DESIGN.md`):** halaman login, registrasi (pilih peran), ubah profil dan password.
+- [ ] **T1.8 Test F1:** `cocokPassword` benar/salah; `ubahPassword` menolak password lama salah; registrasi menolak email ganda dan peran ADMIN; login user nonaktif ditolak.
 
-**Dependensi:** `Booking` (Naufal) untuk T1.6; `Mentor.catatAbsensi` (Apta); `Admin` (Ilyas) untuk T1.5.
+**Dependensi:** `Admin` (Ilyas) untuk T1.5.
+
+**Catatan pemindahan:** T1.6 (Absensi) dan bagian absensi T1.8 pindah ke Naufal; nomor T lama dipertahankan agar rujukan ke T1.6/T1.8 tidak rusak. `Mentor.catatAbsensi` tetap milik Apta; yang berubah hanya pemanggilnya, dari Raihan ke Naufal.
 
 ---
 
 ### Anggota 2 — Kedung Apta Fortino T
 
-**Fitur:** F2 Profil mentor dan mapel · F3 Pencarian mentor
-**Aturan yang dimiliki:** R3, R4, R5, R6
+**Fitur:** F2 Profil mentor dan mapel
+**Aturan yang dimiliki:** R3, R4
 
-**Output yang diharapkan:** Mentor mengisi bio dan tarif, menambah mapel; siswa mencari mentor terverifikasi berdasarkan mapel dan jenjang beserta rating rata-ratanya.
+**Output yang diharapkan:** Mentor mengisi bio dan tarif, menambah mapel.
 
 - [ ] **T2.2 Mapel dan Jenjang:** entity acuan (dari F0-A), `MapelRepository`, `GET /mapel` (publik). CRUD admin dikerjakan Ilyas memakai repository ini.
 - [ ] **T2.3 Mentor:** atribut private `bio, tarifPerJam (BigDecimal), terverifikasi, daftarMapel (many-to-many), daftarJadwal (one-to-many, cascade + orphanRemoval)`; konstruktor; getter/setter; `getMenuDashboard()` (ID menu MENTOR, `ARCHITECTURE.md` 9.3).
-- [ ] **T2.4 Perilaku Mentor:** `ubahProfil(bio, tarif)` menolak tarif ≤ 0 (R3); `tambahMapel` menolak duplikat (R4); `hapusMapel`; `mengajar(mapel)`; `tambahJadwal(tanggal, mulai, selesai)` membuat `new Jadwal(this, ...)` dan menolak bila `isBentrok` dengan jadwal yang ada (R8); `konfirmasiBooking`, `tolakBooking`, `catatAbsensi` memeriksa bahwa booking milik jadwalnya sebelum mendelegasikan ke `Booking`.
-- [ ] **T2.5 MentorService dan pencarian:** `cari(mapelId, jenjang)` hanya mengembalikan mentor terverifikasi (R5) yang mengajar mapel dengan jenjang tersebut (R6), disertai rating rata-rata dari `RatingRepository.rataRataByMentorId` (Ilyas).
-- [ ] **T2.6 Endpoint:** `PUT /mentor/profil`, `POST/DELETE /mentor/mapel/{mapelId}`, `GET /mentors`, `GET /mentors/{id}`.
+- [ ] **T2.4 Perilaku Mentor:** `ubahProfil(bio, tarif)` menolak tarif ≤ 0 (R3); `tambahMapel` menolak duplikat (R4); `hapusMapel`; `mengajar(mapel)`; `tambahJadwal(tanggal, mulai, selesai)` membuat `new Jadwal(this, ...)` dan menolak bila `isBentrok` dengan jadwal yang ada (R8); `konfirmasiBooking`, `tolakBooking`, `catatAbsensi` memeriksa bahwa booking milik jadwalnya sebelum mendelegasikan ke `Booking`. `catatAbsensi` adalah pintu masuk R19; pemanggilnya dan entity `Absensi` milik Naufal.
+- [ ] **T2.6 Endpoint profil dan mapel:** `PUT /mentor/profil`, `POST/DELETE /mentor/mapel/{mapelId}`.
 - [ ] **T2.7 Migrasi:** kolom khusus mentor, tabel `mentor_mapel`.
-- [ ] **T2.8 Frontend (ikuti `DESIGN.md`):** halaman profil mentor (edit bio/tarif, tambah/hapus mapel); halaman cari mentor (filter mapel + jenjang), kartu hasil, halaman detail mentor yang menyusun komponen jadwal (Izanaqi) dan daftar rating (Ilyas).
-- [ ] **T2.9 Test:** tarif 0/negatif ditolak; mapel ganda ditolak; mentor belum terverifikasi tidak muncul; filter mapel/jenjang benar; `tambahJadwal` menolak slot bentrok.
+- [ ] **T2.8 Frontend (ikuti `DESIGN.md`):** halaman profil mentor (edit bio/tarif, tambah/hapus mapel).
+- [ ] **T2.9 Test F2:** tarif 0/negatif ditolak; mapel ganda ditolak; `tambahJadwal` menolak slot bentrok.
 
-**Dependensi:** `Jadwal` (Izanaqi) untuk T2.4; `RatingRepository` (Ilyas) untuk T2.5; `Booking` (Naufal) untuk delegasi.
+**Dependensi:** `Jadwal` (Izanaqi) untuk T2.4; `Booking` (Naufal) untuk delegasi.
+
+**Catatan pemindahan:** T2.5 (`MentorPencarianService` dan pencarian) serta bagian pencarian T2.6, T2.8, dan T2.9 pindah ke Naufal; nomor T lama dipertahankan. `Mentor`, `MentorRepository`, dan profil tetap milik Apta.
 
 ---
 
 ### Anggota 3 — Izanaqi Ajwad Albar
 
-**Fitur:** F4 Jadwal mentor · F10 Kelas
-**Aturan yang dimiliki:** R7, R8, R9, R23
+**Fitur:** F4 Jadwal mentor
+**Aturan yang dimiliki:** R7, R8, R9
 
-**Output yang diharapkan:** Mentor menambah dan menghapus slot tanpa bentrok; siswa melihat slot tersedia; mentor mengelola kelas dan anggotanya.
+**Output yang diharapkan:** Mentor menambah dan menghapus slot tanpa bentrok; siswa melihat slot tersedia.
 
 - [ ] **T3.2 Jadwal:** atribut private `id, mentor, tanggal, jamMulai, jamSelesai, status (StatusJadwal)`; konstruktor publik memvalidasi R7 (selesai setelah mulai, durasi ≥ 30 menit, belum lewat, zona Asia/Jakarta); getter/setter.
 - [ ] **T3.3 Perilaku Jadwal:** `hitungDurasiMenit()`; `isTersedia()` (diturunkan dari status dan belum lewat, bukan atribut terpisah); `isBentrok(Jadwal lain)` (mentor dan tanggal sama, rentang waktu beririsan); `tandaiDipesan()` melempar exception bila tidak TERSEDIA; `bebaskan()`; `getMentor()`.
 - [ ] **T3.4 JadwalService dan endpoint:** `GET /mentors/{id}/jadwal` (hanya yang tersedia), `GET /mentor/jadwal` (semua milik sendiri), `POST /mentor/jadwal`, `DELETE /mentor/jadwal/{id}` (ditolak bila pernah punya booking, R9, memakai `BookingRepository.existsByJadwalId`).
 - [ ] **T3.5 Migrasi:** tabel `jadwal` dengan check `jam_selesai > jam_mulai`.
-- [ ] **T3.6 Kelas:** entity `Kelas` (`nama, jenjang, mentor`, many-to-many ke `Siswa`); `tambahSiswa(siswa)` menolak jenjang berbeda dan duplikat (R23); `keluarkanSiswa`; `getDaftarSiswa()`; migrasi `kelas`, `kelas_siswa`.
-- [ ] **T3.7 Kelas service dan endpoint:** `GET/POST /mentor/kelas`, `POST /mentor/kelas/{id}/siswa` (berdasarkan email siswa), `DELETE /mentor/kelas/{id}/siswa/{siswaId}`, `GET /siswa/kelas`; hanya mentor pemilik kelas yang boleh mengubah.
-- [ ] **T3.8 Frontend (ikuti `DESIGN.md`):** halaman kelola jadwal mentor (form tambah, daftar, hapus); komponen `DaftarJadwal` yang dipakai di detail mentor, dengan tombol Pesan yang dihubungkan Naufal; halaman kelola kelas (mentor) dan kelas saya (siswa).
-- [ ] **T3.9 Test:** konstruktor menolak jam terbalik/terlalu pendek/sudah lewat; `isBentrok` untuk berimpit, bersentuhan ujung, dan tanggal berbeda; `hitungDurasiMenit`; `tandaiDipesan` dua kali ditolak; Kelas menolak siswa berjenjang lain dan duplikat.
+- [ ] **T3.8 Frontend (ikuti `DESIGN.md`):** halaman kelola jadwal mentor (form tambah, daftar, hapus); komponen `DaftarJadwal` yang dipakai di detail mentor, dengan tombol Pesan yang dihubungkan Naufal.
+- [ ] **T3.9 Test F4:** konstruktor menolak jam terbalik/terlalu pendek/sudah lewat; `isBentrok` untuk berimpit, bersentuhan ujung, dan tanggal berbeda; `hitungDurasiMenit`; `tandaiDipesan` dua kali ditolak.
 
-**Dependensi:** `Mentor` (Apta) untuk konstruktor Jadwal; `Siswa` (Raihan) untuk Kelas; `BookingRepository` (Naufal) untuk R9.
+**Dependensi:** `Mentor` (Apta) untuk konstruktor Jadwal; `BookingRepository` (Naufal) untuk R9.
+
+**Catatan pemindahan:** T3.6 (Kelas), T3.7 (Kelas service dan endpoint), serta bagian kelas T3.8 dan T3.9 pindah ke Jonatannael; nomor T lama dipertahankan. `Jadwal`, `StatusJadwal`, dan endpoint jadwal tetap milik Izanaqi.
 
 ---
 
 ### Anggota 4 — Muhammad Naufal Sahidan
 
-**Fitur:** F5 Booking dan konfirmasi sesi
-**Aturan yang dimiliki:** R10, R11, R12, R13, R14, serta penjagaan status R15, R19, R20
+**Fitur:** F3 Pencarian mentor · F5 Booking dan konfirmasi sesi · F7 Absensi dan penyelesaian sesi
+**Aturan yang dimiliki:** R5, R6, R10, R11, R12, R13, R14, R19, serta penjagaan status R15 dan R20
 
-**Output yang diharapkan:** Siswa memesan slot, mentor mengonfirmasi atau menolak, siswa dapat membatalkan; status berubah sesuai alur; biaya dihitung otomatis dari snapshot tarif; siswa dan mentor melihat riwayat.
+**Output yang diharapkan:** Siswa mencari mentor terverifikasi dan memesan slot; mentor mengonfirmasi atau menolak, siswa membatalkan; status berubah sesuai alur; biaya dihitung otomatis dari snapshot tarif; mentor mencatat absensi dan booking menjadi SELESAI; siswa dan mentor melihat riwayat.
 
+**Catatan pemindahan:** T1.6 (Absensi) dan bagian absensi T1.8 dari Raihan; T2.5 (`MentorPencarianService` dan pencarian) serta bagian pencarian T2.6, T2.8, dan T2.9 dari Apta pindah ke Naufal. Nomor T lama dipertahankan. Naufal tidak mengubah file yang milik Apta; `Mentor` dan `MentorRepository` tetap milik Apta.
+
+- [ ] **T1.6 Absensi:** entity `Absensi` (`status`, `catatan`, `dicatatPada`, relasi satu-satu ke `Booking`, unik per booking), konstruktor `Absensi(Booking, StatusAbsensi, String)`; migrasi; `POST /bookings/{id}/absensi` (Naufal) memanggil `mentor.catatAbsensi(...)` milik Apta.
+- [ ] **T1.8 Test absensi (R19):** absensi ditolak jika belum lunas/bukan milik mentor/ganda; absensi berhasil dan booking menjadi SELESAI. (Bagian T1.8 yang dipindah dari Raihan; nomor T lama dipertahankan.)
+- [ ] **T2.5 MentorPencarianService dan pencarian:** `cari(mapelId, jenjang)` hanya mengembalikan mentor terverifikasi (R5) yang mengajar mapel dengan jenjang tersebut (R6), disertai rating rata-rata dari `RatingRepository.rataRataByMentorId` (Ilyas). Di paket `com.aksora.mentor.pencarian`: `MentorPencarianService`, `MentorPencarianRepository`, dan DTO pencarian. `MentorRepository` dan halaman profil tetap milik Apta.
+- [ ] **T2.6 Endpoint pencarian:** `GET /mentors?mapelId=&jenjang=` dan `GET /mentors/{id}` di controller `com.aksora.mentor.pencarian`, dengan DTO request/response. (Bagian T2.6 yang dipindah dari Apta; nomor T lama dipertahankan.)
+- [ ] **T2.8 Frontend pencarian (ikuti `DESIGN.md`):** folder `features/pencarian/` milik Naufal — halaman cari mentor (filter mapel + jenjang), kartu hasil, dan halaman detail mentor yang menyusun komponen jadwal (Izanaqi) dan daftar rating (Ilyas). (Bagian T2.8 yang dipindah dari Apta; nomor T lama dipertahankan.)
+- [ ] **T2.9 Test pencarian (R5/R6):** mentor belum terverifikasi tidak muncul; filter mapel/jenjang benar; verifikasi dan pencabutan mentor mengubah hasil pencarian. (Bagian T2.9 yang dipindah dari Apta; nomor T lama dipertahankan.)
 - [ ] **T4.1 Booking dan StatusBooking:** atribut private `id, siswa, jadwal, mapel, status, tarifSaatBooking, dibuatPada`, relasi anak satu-satu `pembayaran, absensi, rating` (cascade, bagian dari komposisi).
 - [ ] **T4.2 Konstruktor `Booking(siswa, jadwal, mapel)`:** memeriksa `jadwal.isTersedia()` dan `jadwal.getMentor().mengajar(mapel)` (R10), menyalin tarif mentor ke `tarifSaatBooking`, status MENUNGGU, memanggil `jadwal.tandaiDipesan()`.
 - [ ] **T4.3 `hitungBiaya()` (R14):** tarif snapshot × durasi menit ÷ 60, `BigDecimal` dibulatkan HALF_UP ke rupiah penuh.
@@ -157,20 +168,26 @@ Pembagian tanggung jawab di `Booking` (Naufal): method `bayar`, `tambahAbsensi`,
 - [ ] **T4.5 Penjaga anak:** `bayar(metode)` hanya dari DIKONFIRMASI, menolak bila sudah LUNAS, memakai `Pembayaran` yang ada atau membuat `new Pembayaran(this)` lalu `proses(metode)` (R15, R16); `tambahAbsensi(status, catatan)` hanya jika DIKONFIRMASI + lunas + belum ada absensi, lalu status menjadi SELESAI (R19); `tambahRating(skor, ulasan)` hanya jika SELESAI + absensi HADIR + belum ada rating (R20).
 - [ ] **T4.6 Migrasi:** tabel `booking` dengan unique index parsial `jadwal_id` untuk status MENUNGGU/DIKONFIRMASI/SELESAI (R13).
 - [ ] **T4.7 BookingService (transaksional) dan endpoint:** `POST /bookings`, `GET /bookings` (siswa: miliknya; mentor: pada jadwalnya), `GET /bookings/{id}` (hanya pihak terkait), `PATCH /bookings/{id}/konfirmasi|tolak|batal`; menerjemahkan pelanggaran unique index menjadi respons 409.
-- [ ] **T4.8 Frontend (ikuti `DESIGN.md`):** tombol Pesan di komponen jadwal (memilih mapel yang diajarkan mentor); halaman riwayat booking siswa (status, aksi batal, tautan bayar ke halaman Jonatannael, tautan rating ke form Ilyas); halaman permintaan booking mentor (konfirmasi/tolak, memasang `AbsensiForm` milik Raihan).
+- [ ] **T4.8 Frontend (ikuti `DESIGN.md`):** tombol Pesan di komponen jadwal (memilih mapel yang diajarkan mentor); halaman riwayat booking siswa (status, aksi batal, tautan bayar ke halaman Jonatannael, tautan rating ke form Ilyas); halaman permintaan booking mentor (konfirmasi/tolak, memasang `AbsensiForm` milik Naufal).
 - [ ] **T4.9 Test:** booking jadwal tidak tersedia ditolak; mapel yang tidak diajarkan ditolak; jadwal dipesan dan bebas kembali setelah tolak/batal; biaya tepat (misalnya 90 menit × tarif 100.000 = 150.000) dan tidak berubah saat tarif mentor diubah; transisi ilegal ditolak; batal setelah lunas ditolak; penjaga absensi dan rating; test integrasi (`@DataJpaTest` + Testcontainers) bahwa unique index parsial menolak dua booking aktif untuk satu jadwal (R13).
 
-**Dependensi:** `Jadwal` (Izanaqi), `Mentor.mengajar` (Apta), `Pembayaran`/`Absensi`/`Rating` konstruktor (Jonatannael, Raihan, Ilyas). Selama belum merge, pakai kerangka class dari F0-D.
+**Dependensi:** `Jadwal` (Izanaqi) untuk T4.2; `Mentor.mengajar` (Apta) untuk T4.2 dan T2.5; `Pembayaran`/`Rating` konstruktor (Jonatannael, Ilyas) untuk T4.5; `RatingRepository` (Ilyas) untuk T2.5. `Absensi` dan `MentorPencarianRepository` milik Naufal. Selama belum merge, pakai kerangka class dari F0-D.
 
 ---
 
 ### Anggota 5 — Jonatannael Panjaitan
 
-**Fitur:** F6 Pembayaran sesi
-**Aturan yang dimiliki:** R15, R16, R17, R18
+**Fitur:** F6 Pembayaran sesi · F10 Kelas
+**Aturan yang dimiliki:** R15, R16, R17, R18, R23
 
-**Output yang diharapkan:** Siswa membayar booking terkonfirmasi lewat metode pilihannya; jumlah selalu dari `hitungBiaya()`; pembayaran ganda dan oleh pihak lain ditolak; riwayat pembayaran siswa tersedia.
+**Output yang diharapkan:** Siswa membayar booking terkonfirmasi lewat metode pilihannya; jumlah selalu dari `hitungBiaya()`; pembayaran ganda dan oleh pihak lain ditolak; riwayat pembayaran siswa tersedia; mentor mengelola kelas dan anggotanya; siswa melihat kelas yang diikuti.
 
+**Catatan pemindahan:** T3.6 (Kelas), T3.7 (Kelas service dan endpoint), serta bagian kelas T3.8 dan T3.9 dari Izanaqi pindah ke Jonatannael; nomor T lama dipertahankan. `Kelas` dan endpoint kelas milik Jonatannael.
+
+- [ ] **T3.6 Kelas:** entity `Kelas` (`nama, jenjang, mentor`, many-to-many ke `Siswa`); `tambahSiswa(siswa)` menolak jenjang berbeda dan duplikat (R23); `keluarkanSiswa`; `getDaftarSiswa()`; migrasi `kelas`, `kelas_siswa`.
+- [ ] **T3.7 Kelas service dan endpoint:** `GET/POST /mentor/kelas`, `POST /mentor/kelas/{id}/siswa` (berdasarkan email siswa), `DELETE /mentor/kelas/{id}/siswa/{siswaId}`, `GET /siswa/kelas`; hanya mentor pemilik kelas yang boleh mengubah.
+- [ ] **T3.8 Frontend kelas (ikuti `DESIGN.md`):** halaman kelola kelas (mentor) dan kelas saya (siswa). (Bagian T3.8 yang dipindah dari Izanaqi; nomor T lama dipertahankan.)
+- [ ] **T3.9 Test kelas (R23):** Kelas menolak siswa berjenjang lain dan duplikat. (Bagian T3.9 yang dipindah dari Izanaqi; nomor T lama dipertahankan.)
 - [ ] **T5.1 Enum:** `KodeMetode` (TRANSFER_BANK, E_WALLET, QRIS), `StatusPembayaran` (BELUM_BAYAR, LUNAS, GAGAL).
 - [ ] **T5.2 Interface `MetodePembayaran`:** `getNamaMetode()`, `proses(BigDecimal jumlah) : boolean`.
 - [ ] **T5.3 Tiga implementasi:** `TransferBank` (validasi nomor rekening 8–16 digit angka), `EWallet` (nomor HP diawali 08, 10–13 digit), `Qris` (selalu berhasil) sesuai R18.
@@ -181,7 +198,8 @@ Pembagian tanggung jawab di `Booking` (Naufal): method `bayar`, `tambahAbsensi`,
 - [ ] **T5.8 Frontend (ikuti `DESIGN.md`):** halaman pembayaran (rincian biaya, pilihan metode, isian data sesuai metode, tombol bayar), riwayat pembayaran siswa, penanda status lunas yang dipakai Naufal di riwayat booking.
 - [ ] **T5.9 Test:** tiga implementasi diuji lewat tipe `MetodePembayaran` (demonstrasi polimorfisme); pembayaran sukses menjadi LUNAS dengan jumlah = `hitungBiaya()`; nomor rekening/HP tidak valid menjadi GAGAL lalu bisa dicoba lagi; bayar ulang setelah LUNAS ditolak; booking belum dikonfirmasi atau ditolak tidak bisa dibayar; siswa lain tidak bisa membayar; test integrasi bahwa `pembayaran.booking_id` unik.
 
-**Dependensi:** `Booking.hitungBiaya()` dan penjaga `bayar` (Naufal).
+**Dependensi F6:** `Booking.hitungBiaya()` dan penjaga `bayar` (Naufal).
+**Dependensi F10 (Kelas):** `Mentor` (Apta) sebagai pemilik kelas; `Siswa` (Raihan) sebagai anggota.
 
 ---
 
@@ -193,12 +211,12 @@ Pembagian tanggung jawab di `Booking` (Naufal): method `bayar`, `tambahAbsensi`,
 **Output yang diharapkan:** Rating sah (1–5) tersimpan sekali per sesi selesai; admin dapat memverifikasi mentor, menonaktifkan user, mengelola mapel, dan melihat laporan platform.
 
 - [ ] **T6.1 Rating:** atribut private `id, booking, skor, ulasan, dibuatPada`; konstruktor `Rating(Booking, int, String)` menolak skor di luar 1–5; `isSkorValid()`; getter; relasi satu-satu ke `Booking` (unik); migrasi.
-- [ ] **T6.2 RatingService dan endpoint:** `POST /bookings/{id}/rating` (memakai `siswa.beriRating`), `GET /mentors/{id}/rating` (daftar ulasan); `RatingRepository.rataRataByMentorId(Long)` untuk Apta (R21: dihitung dari data, tidak disimpan).
+- [ ] **T6.2 RatingService dan endpoint:** `POST /bookings/{id}/rating` (memakai `siswa.beriRating`), `GET /mentors/{id}/rating` (daftar ulasan); `RatingRepository.rataRataByMentorId(Long)` untuk Naufal (F3 pencarian); R21 dihitung dari data, tidak disimpan.
 - [ ] **T6.3 Admin:** konstruktor, `getMenuDashboard()` (ID menu ADMIN, `ARCHITECTURE.md` 9.3), `verifikasiMentor(m)`, `cabutVerifikasi(m)`, `ubahStatusUser(user, aktif)` (menolak menonaktifkan diri sendiri, R22).
 - [ ] **T6.4 LaporanPlatform dan AdminService.lihatLaporan():** total siswa, total mentor, mentor menunggu verifikasi, total booking, booking selesai, total pendapatan (dari `PembayaranRepository.jumlahPendapatan()`).
 - [ ] **T6.5 Endpoint admin:** `GET /admin/mentors`, `PATCH /admin/mentors/{id}/verifikasi|cabut-verifikasi`, `GET /admin/users`, `PATCH /admin/users/{id}/status`, `POST/PUT/DELETE /admin/mapel` (menolak hapus mapel yang sudah dipakai booking), `GET /admin/laporan`; semuanya hanya ADMIN (R22).
 - [ ] **T6.6 Frontend (ikuti `DESIGN.md`):** form rating untuk siswa, komponen daftar ulasan di detail mentor, halaman verifikasi mentor, kelola user, kelola mapel, dashboard laporan.
-- [ ] **T6.7 Test:** rating di luar 1–5 ditolak; rating sesi belum selesai, ganda, atau oleh siswa lain ditolak; rata-rata benar; non-admin ditolak di endpoint admin; verifikasi dan pencabutan mengubah visibilitas di pencarian; angka laporan sesuai data uji.
+- [ ] **T6.7 Test:** rating di luar 1–5 ditolak; rating sesi belum selesai, ganda, atau oleh siswa lain ditolak; rata-rata benar; non-admin ditolak di endpoint admin; angka laporan sesuai data uji.
 
 **Dependensi:** `Booking.tambahRating` (Naufal), `Mentor.setTerverifikasi` dan `MapelRepository` (Apta), `PembayaranRepository` (Jonatannael), `AdminSeeder` (Raihan).
 
@@ -207,11 +225,13 @@ Pembagian tanggung jawab di `Booking` (Naufal): method `bayar`, `tambahAbsensi`,
 | Minggu | Fokus | Yang harus sudah merge di akhir minggu |
 |---|---|---|
 | 1 | Fondasi F0-A sampai F0-D; kerangka semua class; PRD disetujui | Project jalan di semua laptop; kerangka class ada di `main` |
-| 2 | F1 (T1.1–T1.5, T1.7 login), F2 (T2.2–T2.4, T2.6–T2.8) | Daftar, login, profil mentor |
-| 3 | F4 Jadwal (T3.2–T3.5, T3.8), F3 Pencarian (T2.5) | Mentor membuka jadwal; siswa mencari mentor |
+| 2 | F1 (T1.1–T1.5, T1.7 login), F2 profil (T2.2–T2.4, T2.6 profil, T2.8 halaman profil) | Daftar, login, profil mentor |
+| 3 | F4 Jadwal (T3.2–T3.5, T3.8 jadwal), F3 Pencarian (T2.5, T2.6 pencarian, T2.8 pencarian, T2.9 pencarian) | Mentor membuka jadwal; siswa mencari mentor |
 | 4 | F5 Booking, F6 Pembayaran | Booking, konfirmasi, bayar berjalan di API |
-| 5 | F7 Absensi, F8 Rating, F9 Admin, F10 Kelas; integrasi UI | Alur penuh di UI |
+| 5 | F7 Absensi (T1.6, T1.8 absensi), F8 Rating, F9 Admin, F10 Kelas (T3.6, T3.7, T3.8 kelas, T3.9 kelas); integrasi UI | Alur penuh di UI |
 | 6 | Perbaikan bug, uji alur ujung ke ujung, laporan, presentasi | Semua kriteria selesai di `PRD.md` bagian 5 |
+
+Urutan ini tidak membuat fitur menunggu pemilik lain di minggu sesudahnya. F2 (Apta) dan F3 (Naufal) memakai `Mentor`/`Mapel` yang sudah ada; F3 (Naufal) memakai `RatingRepository` (Ilyas) yang ada di kerangka F0-D, datanya baru terisi saat F8 (minggu 5), bukan siklus; F5 (Naufal) memakai `Jadwal` (Izanaqi, minggu 3) dan `Mentor` (Apta, minggu 2); F10 (Jonatannael) memakai `Mentor` (Apta) dan `Siswa` (Raihan, minggu 2); F8/F9 (Ilyas) memakai `Booking` (Naufal) dan `PembayaranRepository` (Jonatannael, minggu 4). Satu-satunya siklus klas, `Mentor` (Apta) ↔ `Booking` (Naufal), diatasi dengan kerangka F0-D dan penggabungan bertahap, bukan dengan menunda minggu.
 
 Jika sebuah dependensi telat, jangan menunggu: pakai kerangka class dari F0-D, tulis test terhadap kontrak, dan sambungkan begitu pemiliknya merge.
 

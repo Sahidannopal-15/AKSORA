@@ -92,18 +92,19 @@ aksora/
 ├── backend/                         # Spring Boot (Maven)
 │   └── src/
 │       ├── main/java/com/aksora/
-│       │   ├── common/              # enum, exception, error handler
-│       │   ├── security/            # JWT, konfigurasi Spring Security
-│       │   ├── user/                # User (abstract), Siswa, auth
-│       │   ├── mentor/              # Mentor, pencarian mentor
-│       │   ├── mapel/               # Mapel
-│       │   ├── jadwal/              # Jadwal
-│       │   ├── booking/             # Booking
-│       │   ├── pembayaran/          # Pembayaran, MetodePembayaran + implementasi
-│       │   ├── absensi/             # Absensi
-│       │   ├── rating/              # Rating
-│       │   ├── admin/               # Admin, laporan
-│       │   └── kelas/               # Kelas
+│       │   ├── common/              # enum, exception, error handler (Naufal)
+│       │   ├── security/            # JWT, konfigurasi Spring Security (Naufal)
+│       │   ├── user/                # User (abstract), Siswa, auth (Raihan)
+│       │   ├── mentor/              # Mentor, profil, MentorRepository (Apta)
+│       │   │   └── pencarian/       # pencarian mentor (Naufal): MentorPencarianService, MentorPencarianRepository, DTO, controller
+│       │   ├── mapel/               # Mapel (Apta)
+│       │   ├── jadwal/              # Jadwal (Izanaqi)
+│       │   ├── booking/             # Booking (Naufal)
+│       │   ├── pembayaran/          # Pembayaran, MetodePembayaran + implementasi (Jonatannael)
+│       │   ├── absensi/             # Absensi (Naufal)
+│       │   ├── rating/              # Rating (Ilyas)
+│       │   ├── admin/               # Admin, laporan (Ilyas)
+│       │   └── kelas/               # Kelas (Jonatannael)
 │       ├── main/resources/db/migration/   # migrasi Flyway
 │       └── test/java/com/aksora/    # struktur paket sama dengan main
 ├── frontend/                        # React + Vite (lihat bagian 9)
@@ -132,6 +133,8 @@ booking/
 ```
 
 Satu folder paket = satu pemilik. Ini menjaga konflik merge tetap rendah.
+
+Pemilik paket: `common/` dan `security/` → Naufal; `user/` → Raihan; `mentor/` → Apta; `mentor/pencarian/` → Naufal; `mapel/` → Apta; `jadwal/` → Izanaqi; `booking/` → Naufal; `pembayaran/` → Jonatannael; `absensi/` → Naufal; `rating/` → Ilyas; `admin/` → Ilyas; `kelas/` → Jonatannael.
 
 ## 4. Model domain (class diagram hasil optimasi TutorKu)
 
@@ -307,7 +310,7 @@ classDiagram
 | 11 | `double` untuk uang | `BigDecimal` | Menghindari kesalahan pembulatan. |
 | 12 | `jenjang : String` di tiga tempat | enum `Jenjang` | Mencegah salah ketik dan memudahkan filter. |
 | 13 | `Admin.lihatLaporan(): String` | `AdminService.lihatLaporan()` mengembalikan DTO `LaporanPlatform` | Laporan butuh query agregat, bukan perilaku domain. |
-| 14 | `Siswa.cariMentor()` | Pindah ke `MentorService.cari(mapelId, jenjang)` | Pencarian adalah query ke database; objek domain tidak boleh memanggil repository. |
+| 14 | `Siswa.cariMentor()` | Pindah ke `MentorPencarianService.cari(mapelId, jenjang)` di `com.aksora.mentor.pencarian` | Pencarian adalah query ke database; objek domain tidak boleh memanggil repository. |
 | 15 | `User.getMenuDashboard()` | Dipertahankan sebagai method abstract | Satu-satunya method abstract `User`, sekaligus contoh polimorfisme: tiap peran menghasilkan daftar ID menu berbeda (bagian 9.3) yang dipakai frontend. |
 | 16 | `Kelas` berdiri sendiri | Dipertahankan sebagai fitur kecil terpisah | Tidak terhubung ke `Booking` (kelas = kelompok belajar yang dikelola mentor). Tidak diperluas agar tidak melebar. |
 | 17 | `StatusAbsensi` dipakai tetapi tidak didefinisikan | Didefinisikan (HADIR, TIDAK_HADIR, IZIN) | Dibutuhkan agar absensi bisa diimplementasikan. |
@@ -405,12 +408,14 @@ frontend/src/
 ├── api/            # client.js (Axios + interceptor), satu berkas per fitur (booking.js, ...)
 ├── auth/           # AuthContext, ProtectedRoute, useAuth
 ├── components/ui/  # komponen dasar sesuai DESIGN.md: Button, Field, Badge, SlotButton, ErrorSummary, ...
-├── features/       # satu folder per fitur dan per pemilik: mentor/, jadwal/, booking/, pembayaran/, ...
+├── features/       # satu folder per fitur dan per pemilik: mentor/ (Apta), jadwal/ (Izanaqi), booking/ (Naufal), pembayaran/ (Jonatannael), rating/ (Ilyas), admin/ (Ilyas), kelas/ (Jonatannael), pencarian/ (Naufal)
 ├── layouts/        # AppShell (sidebar + bottom nav), AuthLayout
 ├── lib/            # format.js (rupiah, tanggal, jam), errors.js
 ├── routes/         # peta rute dan menu.js (id menu → label, path, ikon)
 └── styles/         # tokens.css (token desain)
 ```
+
+`features/pencarian/` milik Naufal (F3); `features/kelas/` milik Jonatannael (F10). Halaman permintaan booking memakai `AbsensiForm` milik Naufal.
 
 ### 9.2 Aturan
 
