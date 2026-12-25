@@ -379,7 +379,7 @@ Skema dikelola lewat migrasi Flyway `V<yyyyMMddHHmm>__<deskripsi>.sql` dan seter
 
 ## 6. Kontrak API
 
-Semua endpoint berawalan `/api`; respons JSON; kesalahan berformat seragam (`ProblemDetail`: status, judul, detail). Dokumentasi lengkap otomatis di Swagger UI (`/swagger-ui.html`).
+Semua endpoint berawalan `/api`; respons JSON; kesalahan berformat seragam (`ProblemDetail`: status, judul, detail). Dokumentasi lengkap otomatis di Swagger UI (`/swagger-ui.html`). Percobaan pembayaran selalu dijawab `200 OK` dengan field `status` (LUNAS atau GAGAL); `201` hanya untuk pembuatan sumber daya baru seperti booking.
 
 | Fitur | Endpoint | Peran |
 |---|---|---|
@@ -425,7 +425,7 @@ Semua endpoint berawalan `/api`; respons JSON; kesalahan berformat seragam (`Pro
 | Bentrok keadaan (jadwal sudah dipesan, unique index terlanggar, versi usang) | `DataIntegrityViolationException`, `OptimisticLockingFailureException` | 409 |
 | Aturan bisnis dilanggar (R1–R23) | `AturanBisnisException` | 422 |
 
-**Transaksi:** satu method service publik = satu `@Transactional`. Method domain tidak membuka transaksi sendiri. Hasil pembayaran GAGAL adalah hasil normal, bukan pelanggaran aturan: `TransferBank.proses` dan `EWallet.proses` mengembalikan `false` (tidak melempar exception), `Pembayaran.proses` menyimpan status GAGAL dan `metode = m.getKode()`, dan `PembayaranService` kembali normal dengan respons berstatus GAGAL. Melempar exception akan me-rollback transaksi dan menghapus baris GAGAL yang dibutuhkan R16.
+**Transaksi:** satu method service publik = satu `@Transactional`. Method domain tidak membuka transaksi sendiri. Hasil pembayaran GAGAL adalah hasil normal, bukan pelanggaran aturan: `TransferBank.proses` dan `EWallet.proses` mengembalikan `false` (tidak melempar exception), `Pembayaran.proses` menyimpan status GAGAL dan `metode = m.getKode()`, dan `PembayaranService` kembali normal dengan respons berstatus GAGAL. Melempar exception akan me-rollback transaksi dan menghapus baris GAGAL yang dibutuhkan R16. Nama bank atau penyedia e-wallet yang kosong ditolak oleh konstruktor `TransferBank`/`EWallet` dengan `AturanBisnisException` (422) sebelum pembayaran diproses; hanya kegagalan validasi nomor yang menghasilkan status GAGAL.
 
 **Konkurensi:** dua siswa yang memesan slot yang sama dalam waktu bersamaan ditahan oleh unique index parsial `booking(jadwal_id)` untuk status aktif (R13); pelanggarannya diterjemahkan menjadi 409. `Booking` memakai `@Version` agar konfirmasi dan pembatalan yang bersamaan tidak saling menimpa.
 

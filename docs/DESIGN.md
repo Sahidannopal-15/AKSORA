@@ -462,12 +462,14 @@ Laporan admin ditampilkan sebagai **daftar baris berlabel** (total siswa, total 
 | R20 ulasan | Ulasan hanya bisa dikirim setelah sesi selesai dan kamu hadir. |
 | R2 akun nonaktif | Akunmu sedang dinonaktifkan. Hubungi admin. |
 | R4 mapel ganda | Mata pelajaran ini sudah kamu ajarkan. |
+| R4 mapel terakhir | Kamu sudah terverifikasi, jadi minimal satu mata pelajaran harus tetap kamu ajarkan. |
 | R9 jadwal | Jadwal ini pernah dipesan, jadi tidak bisa dihapus. |
 | R12 batal | Sesi yang sudah dibayar tidak bisa dibatalkan. |
 | R16 lunas | Booking ini sudah dibayar. |
 | R19 absensi | Absensi hanya bisa dicatat untuk booking yang sudah dibayar dan belum diabsen. |
 | R22 diri sendiri | Kamu tidak bisa menonaktifkan akunmu sendiri. |
 | R23 kelas | Siswa ini tidak cocok dengan jenjang kelas atau sudah menjadi anggota. |
+| R18 nama bank | Nama bank atau penyedia wajib diisi. |
 | 401 | Sesimu habis. Masuk lagi untuk melanjutkan. |
 | 403 | Kamu tidak punya akses ke halaman ini. |
 | Jaringan | Tidak bisa terhubung ke server. Periksa koneksi, lalu coba lagi. |

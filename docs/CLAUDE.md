@@ -36,7 +36,7 @@ cd frontend && npm run build && npm run lint
 5. Uang `BigDecimal`; tanggal dan jam `LocalDate`/`LocalTime` dengan zona Asia/Jakarta. Jangan pakai `double` untuk uang.
 6. Pelanggaran aturan bisnis: lempar `AturanBisnisException` (422), `DilarangException` (403), `TidakDitemukanException` (404). Pesan dalam bahasa Indonesia yang bisa tampil ke pengguna. Hasil bisnis yang normal (misalnya pembayaran GAGAL) dikembalikan sebagai respons biasa, bukan exception, supaya transaksi tidak di-rollback.
 7. Jangan membocorkan entity atau `passwordHash` ke respons; pakai `record` DTO.
-8. Skema database hanya lewat migrasi Flyway bernama `V<yyyyMMddHHmm>__<deskripsi>.sql`. Migrasi yang sudah di-merge tidak diedit.
+8. Skema database hanya lewat migrasi Flyway bernama `V<yyyyMMddHHmm>__<deskripsi>.sql`. Migrasi yang sudah di-merge tidak diedit. Stempel waktu harus lebih baru daripada migrasi tabel yang direferensikan foreign key-nya (`ARCHITECTURE.md` bagian 5).
 9. Satu paket fitur = satu pemilik. Signature method pada kontrak (`TASK.md` bagian 4) dan diagram (`ARCHITECTURE.md` bagian 4) tidak diubah sepihak; kalau perlu berubah, perbarui dokumen lebih dulu.
 
 ## Konvensi kode
