@@ -333,7 +333,7 @@ Keterangan warna pada sketsa: `[Merah]` = tombol Utama; sidebar dan teks = Grafi
  ───────────────────────────────────────────────────────────────
  Matematika SMA, Rina Sari                [Dikonfirmasi]
  Jumat, 11 Des 2026, 14.00–15.30          Rp127.500
- Menunggu pembayaran                      [Merah: Bayar Rp127.500]
+ Belum dibayar                             [Merah: Bayar Rp127.500]
  ───────────────────────────────────────────────────────────────
  Fisika SMA, Rina Sari                    [Selesai]
  Selasa, 2 Des 2026, 16.00–17.00          Rp85.000  Lunas
@@ -350,7 +350,7 @@ Keterangan warna pada sketsa: `[Merah]` = tombol Utama; sidebar dan teks = Grafi
              Total                                      Rp127.500
 
  Metode      (•) Transfer bank   ( ) E-wallet   ( ) QRIS
- Nama bank        [__________________]
+ Nama bank        [__________________] wajib
  Nomor rekening   [__________________]   8–16 digit angka
  [Merah: Bayar Rp127.500]                [Kembali]
 ```
@@ -396,7 +396,7 @@ Di ponsel, panel kiri hilang dan formulir memenuhi layar.
 
 | Peran | Rute | Tujuan layar | Komponen kunci | Pemilik |
 |---|---|---|---|---|
-| Publik | `/masuk`, `/daftar` | Masuk dan mendaftar (pilih Siswa atau Mentor) | Field, ErrorSummary | Raihan |
+| Publik | `/masuk`, `/daftar` | Masuk dan mendaftar (pilih Siswa atau Mentor; Siswa memilih jenjang, sekolah opsional) | Field, ErrorSummary | Raihan |
 | Semua | `/akun` | Ubah nama dan kata sandi | Field | Raihan |
 | Siswa | `/siswa/mentor` | Cari mentor menurut mapel dan jenjang | Field, baris daftar, lencana Terverifikasi | Naufal |
 | Siswa | `/siswa/mentor/:id` | Lihat profil, jadwal, ulasan; memesan sesi | Papan Jadwal, daftar ulasan | Naufal; Apta, Izanaqi, Ilyas (komponen) |
@@ -447,7 +447,7 @@ Laporan admin ditampilkan sebagai **daftar baris berlabel** (total siswa, total 
 |---|---|
 | R1 email terpakai | Email ini sudah terdaftar. Masuk atau gunakan email lain. |
 | R3 tarif | Tarif harus lebih dari Rp0. |
-| R3 tarif kosong | Isi tarif per jam dulu supaya kamu bisa menambah jadwal. |
+| R3 tarif kosong | Lengkapi tarif dan mata pelajaranmu dulu supaya kamu bisa menambah jadwal. |
 | R7 jam terbalik | Jam selesai harus setelah jam mulai, dan durasi minimal 30 menit. |
 | R8 bentrok | Jam ini bertabrakan dengan jadwal lain di tanggal yang sama. |
 | R10 slot terisi | Slot ini baru saja dipesan orang lain. Pilih slot lain. |
@@ -460,6 +460,14 @@ Laporan admin ditampilkan sebagai **daftar baris berlabel** (total siswa, total 
 | R18 rekening | Nomor rekening harus 8–16 digit angka. |
 | R18 e-wallet | Nomor HP harus diawali 08 dan terdiri dari 10–13 digit. |
 | R20 ulasan | Ulasan hanya bisa dikirim setelah sesi selesai dan kamu hadir. |
+| R2 akun nonaktif | Akunmu sedang dinonaktifkan. Hubungi admin. |
+| R4 mapel ganda | Mata pelajaran ini sudah kamu ajarkan. |
+| R9 jadwal | Jadwal ini pernah dipesan, jadi tidak bisa dihapus. |
+| R12 batal | Sesi yang sudah dibayar tidak bisa dibatalkan. |
+| R16 lunas | Booking ini sudah dibayar. |
+| R19 absensi | Absensi hanya bisa dicatat untuk booking yang sudah dibayar dan belum diabsen. |
+| R22 diri sendiri | Kamu tidak bisa menonaktifkan akunmu sendiri. |
+| R23 kelas | Siswa ini tidak cocok dengan jenjang kelas atau sudah menjadi anggota. |
 | 401 | Sesimu habis. Masuk lagi untuk melanjutkan. |
 | 403 | Kamu tidak punya akses ke halaman ini. |
 | Jaringan | Tidak bisa terhubung ke server. Periksa koneksi, lalu coba lagi. |

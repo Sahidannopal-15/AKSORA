@@ -34,7 +34,7 @@ cd frontend && npm run build && npm run lint
 3. Method domain menerima objek lain sebagai argumen; domain tidak memanggil repository dan tidak tahu HTTP.
 4. Tanpa Lombok. Atribut `private`, getter/setter eksplisit, konstruktor `protected` tanpa argumen hanya untuk JPA, konstruktor publik yang memvalidasi. Setter hanya untuk atribut tanpa aturan; atribut yang punya aturan (status booking, verifikasi, aktif) berubah lewat method perilaku, bukan setter publik.
 5. Uang `BigDecimal`; tanggal dan jam `LocalDate`/`LocalTime` dengan zona Asia/Jakarta. Jangan pakai `double` untuk uang.
-6. Pelanggaran aturan bisnis: lempar `AturanBisnisException` (422), `DilarangException` (403), `TidakDitemukanException` (404). Pesan dalam bahasa Indonesia yang bisa tampil ke pengguna.
+6. Pelanggaran aturan bisnis: lempar `AturanBisnisException` (422), `DilarangException` (403), `TidakDitemukanException` (404). Pesan dalam bahasa Indonesia yang bisa tampil ke pengguna. Hasil bisnis yang normal (misalnya pembayaran GAGAL) dikembalikan sebagai respons biasa, bukan exception, supaya transaksi tidak di-rollback.
 7. Jangan membocorkan entity atau `passwordHash` ke respons; pakai `record` DTO.
 8. Skema database hanya lewat migrasi Flyway bernama `V<yyyyMMddHHmm>__<deskripsi>.sql`. Migrasi yang sudah di-merge tidak diedit.
 9. Satu paket fitur = satu pemilik. Signature method pada kontrak (`TASK.md` bagian 4) dan diagram (`ARCHITECTURE.md` bagian 4) tidak diubah sepihak; kalau perlu berubah, perbarui dokumen lebih dulu.
@@ -42,12 +42,12 @@ cd frontend && npm run build && npm run lint
 ## Konvensi kode
 
 - Istilah domain berbahasa Indonesia sesuai diagram (`Booking`, `Jadwal`, `hitungBiaya`); istilah teknis tetap Inggris (`Service`, `Repository`, `Controller`). Komentar dan pesan commit berbahasa Indonesia, dengan awalan `feat:`, `fix:`, `test:`, `docs:`.
-- Test domain tidak membutuhkan Spring atau database. Tiap aturan R milik fitur punya minimal satu test; nama test menjelaskan perilaku (`tolakBookingMembebaskanJadwal`). Constraint database (unique index R13, `pembayaran.booking_id` unik) diuji dengan Testcontainers.
+- Test domain tidak membutuhkan Spring atau database. Tiap aturan R milik fitur punya minimal satu test; nama test menjelaskan perilaku (`tolakBookingMembebaskanJadwal`). Constraint database (unique index R13, `pembayaran.booking_id` unik) diuji dengan Testcontainers. Test yang bergantung waktu memakai tanggal jauh ke depan atau ke belakang, atau menyuntikkan `Clock`; jangan bergantung pada jam saat test dijalankan.
 - Frontend: JavaScript (bukan TypeScript), satu folder fitur per pemilik, data server lewat `api/` + hook `useAsync`, tanpa Redux.
 
 ## Desain frontend
 
-Untuk pekerjaan tampilan, ikuti `DESIGN.md` dan skill **frontend-design**; skill ui-ux-pro-max tidak dipakai untuk desain proyek ini.
+Untuk pekerjaan tampilan, ikuti `DESIGN.md` dan skill **frontend-design**; skill ui-ux-pro-max tidak dipakai sebagai acuan desain; aturan mutu yang sudah diadopsi tertulis di `DESIGN.md` bagian 8 dan 11.
 
 - Hanya token dan komponen di `DESIGN.md`; tidak ada hex mentah, radius baru, atau warna di luar bagian 3.1.
 - Skema **60-30-10**: 60% Kertas/Putih, 30% Grafit, 10% Merah pena. Merah hanya sebagai aksen (tombol Utama, slot dipilih, kesalahan, centang); maksimal dua tombol Utama terlihat bersamaan.

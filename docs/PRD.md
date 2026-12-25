@@ -70,11 +70,11 @@ Ini tugas kuliah PBO, jadi ada dua tujuan yang sama penting:
 ## 4. Aturan bisnis (dapat diuji)
 
 **Akun**
-- R1. Email unik (tanpa membedakan huruf besar/kecil). Password minimal 8 karakter, disimpan sebagai hash BCrypt.
-- R2. Registrasi publik hanya untuk SISWA dan MENTOR. User nonaktif tidak bisa login, dan token yang sudah terbit untuk user nonaktif ditolak pada permintaan berikutnya.
+- R1. Email unik (tanpa membedakan huruf besar/kecil) dan disimpan dalam huruf kecil. Password minimal 8 karakter, disimpan sebagai hash BCrypt.
+- R2. Registrasi publik hanya untuk SISWA dan MENTOR. User nonaktif tidak bisa login, dan token yang sudah terbit untuk user nonaktif ditolak pada permintaan berikutnya. Siswa wajib memilih jenjang saat mendaftar (sekolah opsional).
 
 **Mentor, mapel, pencarian**
-- R3. `tarifPerJam` harus lebih dari 0 bila diisi. Mentor baru belum punya tarif; selama kosong, mentor tidak dapat menambah jadwal dan tidak dapat diverifikasi.
+- R3. `tarifPerJam` harus lebih dari 0 bila diisi. Profil mentor lengkap bila tarif terisi dan minimal satu mapel diajarkan; selama belum lengkap, mentor tidak dapat menambah jadwal dan tidak dapat diverifikasi (mencabut verifikasi tetap boleh).
 - R4. Mentor tidak boleh menambahkan mapel yang sama dua kali.
 - R5. Hanya mentor yang terverifikasi dan aktif yang muncul di pencarian.
 - R6. Pencarian memfilter mentor berdasarkan mapel yang diajarkan dan jenjang mapel tersebut (cocok bila sama, atau salah satunya `UMUM`: `Jenjang.cocokDengan`).
@@ -89,13 +89,13 @@ Ini tugas kuliah PBO, jadi ada dua tujuan yang sama penting:
 - R11. Hanya mentor pemilik jadwal yang dapat mengonfirmasi atau menolak, dan hanya dari status MENUNGGU. Konfirmasi ditolak bila jadwal sudah lewat. Penolakan membebaskan jadwal.
 - R12. Siswa pemilik booking dapat membatalkan selama status MENUNGGU atau DIKONFIRMASI **dan belum lunas**. Pembatalan membebaskan jadwal.
 - R13. Satu jadwal maksimal satu booking aktif (MENUNGGU, DIKONFIRMASI, SELESAI), dijaga juga oleh unique index parsial di database.
-- R14. `hitungBiaya()` = `tarifSaatBooking` × durasi (menit) ÷ 60, dibulatkan ke rupiah penuh.
+- R14. `hitungBiaya()` = `tarifSaatBooking` × durasi (menit) ÷ 60, dibulatkan ke rupiah penuh dengan `HALF_UP`.
 
 **Pembayaran**
 - R15. Hanya booking DIKONFIRMASI yang bisa dibayar, hanya oleh siswa pemiliknya, dan selama jadwal belum lewat.
 - R16. Satu booking memiliki maksimal satu `Pembayaran` (sesuai relasi 1 ke 0..1). Percobaan ulang setelah GAGAL memproses baris yang sama; pembayaran yang sudah LUNAS ditolak jika dibayar lagi dan tidak bisa diubah.
 - R17. `jumlah` diisi otomatis dari `hitungBiaya()`, tidak pernah diinput klien.
-- R18. Simulasi metode: transfer bank memvalidasi nomor rekening (angka, 8–16 digit), e-wallet memvalidasi nomor HP (diawali 08, 10–13 digit), QRIS selalu berhasil. Gagal → status GAGAL dan boleh dicoba lagi (lihat R16). Hanya `KodeMetode` yang disimpan; nomor rekening/HP tidak pernah disimpan.
+- R18. Simulasi metode: transfer bank memvalidasi nama bank (wajib diisi) dan nomor rekening (angka, 8–16 digit), e-wallet memvalidasi nomor HP (diawali 08, 10–13 digit), QRIS selalu berhasil. Gagal → status GAGAL tersimpan sebagai hasil normal (bukan error) dan boleh dicoba lagi (lihat R16). Hanya `KodeMetode` yang disimpan; nomor rekening/HP tidak pernah disimpan.
 
 **Absensi, rating**
 - R19. Absensi hanya untuk booking DIKONFIRMASI dan LUNAS, hanya oleh mentor pemilik, sekali per booking. Setelah dicatat, booking menjadi SELESAI.
@@ -186,7 +186,7 @@ Keputusan berikut diusulkan dalam penyusunan dokumen ini dan dapat diubah lewat 
 4. Pembayaran baru boleh setelah booking DIKONFIRMASI; absensi baru boleh setelah LUNAS; rating hanya jika absensi HADIR.
 5. Absensi tidak memeriksa jam sesi (supaya bisa didemokan kapan saja).
 6. Admin dibuat dari variabel lingkungan saat startup pertama, bukan lewat registrasi.
-7. `Kelas`: mentor menambahkan siswa (berdasarkan email); siswa harus berjenjang sama.
+7. `Kelas`: mentor menambahkan siswa (berdasarkan email); siswa harus berjenjang cocok (`Jenjang.cocokDengan`).
 8. Tanpa Lombok; getter/setter ditulis manual.
 9. Tanpa Hexagonal/DDD penuh: paket dikelompokkan per fitur, bukan per lapisan.
 10. `MetodePembayaranFactory` membuat implementasi `MetodePembayaran` dari isi request pembayaran (satu-satunya tempat `switch` per metode).
@@ -194,6 +194,7 @@ Keputusan berikut diusulkan dalam penyusunan dokumen ini dan dapat diubah lewat 
 12. Tailwind CSS v4 dengan token desain lewat `@theme`; hanya tema terang (mode gelap di luar cakupan).
 13. Desain visual memakai skema warna **60-30-10**: 60% terang (Kertas/Putih), 30% Grafit, 10% **merah** (permintaan kelompok). Pilihan Grafit dan nama arah *Pensil dan Pena Merah* adalah usulan saya, ditulis di `DESIGN.md` bagian 2; arah visualnya dari skill frontend-design (lihat catatan di `DESIGN.md` bagian 11).
 14. Semantik `Jenjang.UMUM`: cocok dengan semua jenjang (`Jenjang.cocokDengan`), dipakai di pencarian, booking, dan kelas.
-15. Mentor baru belum punya tarif; tarif wajib diisi (> 0) sebelum menambah jadwal atau diverifikasi.
+15. Mentor baru belum punya tarif dan mapel; profil lengkap (tarif > 0 dan minimal satu mapel) diperlukan sebelum menambah jadwal atau diverifikasi.
 16. Semua aksi aktor lewat method pintu masuk pada class aktor (`Siswa`, `Mentor`); verifikasi mentor dan perubahan status aktif hanya lewat method yang menerima `Admin`, tanpa setter publik.
 17. `User.role` bukan atribut; role diturunkan dari subclass lewat method abstract `getRole()`.
+18. `Qris` memakai kode QR simulasi yang dibuat otomatis; tidak ada pemindaian sungguhan.
