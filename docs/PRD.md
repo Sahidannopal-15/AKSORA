@@ -70,12 +70,12 @@ Ini tugas kuliah PBO, jadi ada dua tujuan yang sama penting:
 ## 4. Aturan bisnis (dapat diuji)
 
 **Akun**
-- R1. Email unik (tanpa membedakan huruf besar/kecil). Password minimal 8 karakter, disimpan sebagai hash BCrypt.
-- R2. Registrasi publik hanya untuk SISWA dan MENTOR. User nonaktif tidak bisa login, dan token yang sudah terbit untuk user nonaktif ditolak pada permintaan berikutnya.
+- R1. Email unik (tanpa membedakan huruf besar/kecil) dan disimpan dalam huruf kecil. Password minimal 8 karakter, disimpan sebagai hash BCrypt.
+- R2. Registrasi publik hanya untuk SISWA dan MENTOR. User nonaktif tidak bisa login, dan token yang sudah terbit untuk user nonaktif ditolak pada permintaan berikutnya. Siswa wajib memilih jenjang saat mendaftar (sekolah opsional).
 
 **Mentor, mapel, pencarian**
-- R3. `tarifPerJam` harus lebih dari 0 bila diisi. Mentor baru belum punya tarif; selama kosong, mentor tidak dapat menambah jadwal dan tidak dapat diverifikasi.
-- R4. Mentor tidak boleh menambahkan mapel yang sama dua kali.
+- R3. `tarifPerJam` harus lebih dari 0 bila diisi. Profil mentor lengkap bila tarif terisi dan minimal satu mapel diajarkan; selama belum lengkap, mentor tidak dapat menambah jadwal dan tidak dapat diverifikasi (mencabut verifikasi tetap boleh).
+- R4. Mentor tidak boleh menambahkan mapel yang sama dua kali. Mentor yang sudah terverifikasi tidak boleh menghapus mapel terakhirnya (profilnya harus tetap lengkap). Menghapus mapel tidak memengaruhi booking yang sudah ada.
 - R5. Hanya mentor yang terverifikasi dan aktif yang muncul di pencarian.
 - R6. Pencarian memfilter mentor berdasarkan mapel yang diajarkan dan jenjang mapel tersebut (cocok bila sama, atau salah satunya `UMUM`: `Jenjang.cocokDengan`).
 
@@ -89,13 +89,13 @@ Ini tugas kuliah PBO, jadi ada dua tujuan yang sama penting:
 - R11. Hanya mentor pemilik jadwal yang dapat mengonfirmasi atau menolak, dan hanya dari status MENUNGGU. Konfirmasi ditolak bila jadwal sudah lewat. Penolakan membebaskan jadwal.
 - R12. Siswa pemilik booking dapat membatalkan selama status MENUNGGU atau DIKONFIRMASI **dan belum lunas**. Pembatalan membebaskan jadwal.
 - R13. Satu jadwal maksimal satu booking aktif (MENUNGGU, DIKONFIRMASI, SELESAI), dijaga juga oleh unique index parsial di database.
-- R14. `hitungBiaya()` = `tarifSaatBooking` × durasi (menit) ÷ 60, dibulatkan ke rupiah penuh.
+- R14. `hitungBiaya()` = `tarifSaatBooking` × durasi (menit) ÷ 60, dibulatkan ke rupiah penuh dengan `HALF_UP`.
 
 **Pembayaran**
 - R15. Hanya booking DIKONFIRMASI yang bisa dibayar, hanya oleh siswa pemiliknya, dan selama jadwal belum lewat.
 - R16. Satu booking memiliki maksimal satu `Pembayaran` (sesuai relasi 1 ke 0..1). Percobaan ulang setelah GAGAL memproses baris yang sama; pembayaran yang sudah LUNAS ditolak jika dibayar lagi dan tidak bisa diubah.
 - R17. `jumlah` diisi otomatis dari `hitungBiaya()`, tidak pernah diinput klien.
-- R18. Simulasi metode: transfer bank memvalidasi nomor rekening (angka, 8–16 digit), e-wallet memvalidasi nomor HP (diawali 08, 10–13 digit), QRIS selalu berhasil. Gagal → status GAGAL dan boleh dicoba lagi (lihat R16). Hanya `KodeMetode` yang disimpan; nomor rekening/HP tidak pernah disimpan.
+- R18. Simulasi metode: transfer bank dan e-wallet mewajibkan nama bank atau penyedia (kosong ditolak 422 sebagai kesalahan input, bukan status GAGAL); transfer bank memvalidasi nomor rekening (angka, 8–16 digit), e-wallet memvalidasi nomor HP (diawali 08, 10–13 digit), QRIS selalu berhasil. Gagal → status GAGAL tersimpan sebagai hasil normal (bukan error) dan boleh dicoba lagi (lihat R16). Hanya `KodeMetode` yang disimpan; nomor rekening/HP tidak pernah disimpan.
 
 **Absensi, rating**
 - R19. Absensi hanya untuk booking DIKONFIRMASI dan LUNAS, hanya oleh mentor pemilik, sekali per booking. Setelah dicatat, booking menjadi SELESAI.
@@ -143,16 +143,16 @@ F3 dibagi: `Mentor`, `MentorRepository`, dan profil tetap milik Apta; `MentorPen
 
 Jumlah class tidak dibatasi; tiap fitur di bawah dicakup minimal satu class domain atau service. Setiap penanggung jawab membuat class, memprogram aturannya, dan menulis test-nya sendiri.
 
-- **F1 Registrasi, login, ubah akun (Raihan).** Class: `User` (abstract) dengan subclass `Siswa`, `Mentor`, `Admin`; `AuthService`; `AdminSeeder`. Alur: daftar (pilih peran) → login → token JWT → `GET /me` mengembalikan data dan menu sesuai peran. Aturan: R1, R2. OOP: inheritance, abstract class, polimorfisme (`getRole()`, `getMenuDashboard()`), encapsulation (`cocokPassword`, `ubahPassword`), dan method pintu masuk aksi siswa (`buatBooking`, `batalkanBooking`, `bayarBooking`, `beriRating`).
-- **F2 Profil mentor dan mapel (Apta).** Class: `Mentor`, `Mapel`, `Jenjang`. Alur: mentor mengisi bio dan tarif, lalu menambah atau menghapus mapel yang diajarkan. Aturan: R3, R4. OOP: encapsulation, asosiasi many-to-many `Mentor`–`Mapel`, `equals`/`hashCode` pada `Mapel` agar duplikat terdeteksi, perilaku pada enum (`Jenjang.cocokDengan`), dan method pintu masuk aksi mentor (`konfirmasiBooking`, `tolakBooking`, `catatAbsensi`, `tambahJadwal`, `verifikasi`).
-- **F3 Pencarian mentor (Naufal).** Class: `MentorPencarianService`, `MentorPencarianRepository`, DTO pencarian. Alur: siswa memilih mapel dan jenjang, menerima daftar mentor terverifikasi beserta rating rata-rata, lalu membuka detail mentor. Aturan: R5, R6. OOP: pemisahan tanggung jawab (query di repository, bukan di class domain) dan DTO berupa `record`.
+- **F1 Registrasi, login, ubah akun (Raihan).** Class: `User` (abstract) dengan subclass `Siswa`, `Mentor`, `Admin`; `AuthService`; `AdminSeeder`. Alur: daftar (pilih peran; siswa memilih jenjang) → login → token JWT → `GET /me` mengembalikan data dan menu sesuai peran; pengguna dapat mengubah nama dan password. Aturan: R1, R2. OOP: inheritance, abstract class, polimorfisme (`getRole()`, `getMenuDashboard()`), encapsulation (`cocokPassword`, `ubahPassword`), dan method pintu masuk aksi siswa (`buatBooking`, `batalkanBooking`, `bayarBooking`, `beriRating`).
+- **F2 Profil mentor dan mapel (Apta).** Class: `Mentor`, `Mapel`, `Jenjang`. Alur: mentor mengisi bio dan tarif, lalu menambah atau menghapus mapel yang diajarkan. Profil lengkap (tarif terisi dan minimal satu mapel; `isProfilLengkap`) diperlukan sebelum mentor menambah jadwal atau diverifikasi, dan admin dapat mencabut verifikasi (`cabutVerifikasi`). Aturan: R3, R4. OOP: encapsulation, asosiasi many-to-many `Mentor`–`Mapel`, `equals`/`hashCode` pada `Mapel` agar duplikat terdeteksi, perilaku pada enum (`Jenjang.cocokDengan`), dan method pintu masuk aksi mentor (`konfirmasiBooking`, `tolakBooking`, `catatAbsensi`, `tambahJadwal`, `verifikasi`).
+- **F3 Pencarian mentor (Naufal).** Class: `MentorPencarianService`, `MentorPencarianRepository`, DTO pencarian. Alur: siswa memilih mapel dan jenjang, menerima daftar mentor terverifikasi dan aktif beserta rating rata-rata, lalu membuka detail mentor. Aturan: R5, R6. OOP: pemisahan tanggung jawab (query di repository, bukan di class domain) dan DTO berupa `record`.
 - **F4 Jadwal mentor (Izanaqi).** Class: `Jadwal`, `StatusJadwal`. Alur: mentor menambah slot; sistem menghitung durasi dan menolak slot yang melanggar aturan; siswa melihat slot tersedia; slot yang belum pernah dibooking boleh dihapus. Aturan: R7, R8, R9. OOP: encapsulation (validasi di konstruktor, `tandaiDipesan`, `bebaskan`), komposisi `Mentor`–`Jadwal`, dan `isBentrok` yang dipakai ulang.
 - **F5 Booking dan konfirmasi (Naufal).** Class: `Booking`, `StatusBooking`. Alur: siswa memesan slot (status MENUNGGU), mentor mengonfirmasi atau menolak, siswa dapat membatalkan. Aturan: R10–R14. OOP: transisi status di dalam class domain, komposisi `Booking`–`Pembayaran`/`Absensi`/`Rating`, dan snapshot tarif.
 - **F6 Pembayaran (Jonatannael).** Class: `Pembayaran`, interface `MetodePembayaran` dengan `TransferBank`, `EWallet`, `Qris`, `MetodePembayaranFactory`, `DetailMetode`, `StatusPembayaran`, `KodeMetode`. Alur: siswa memilih metode dan mengisi datanya; jumlah diambil dari `hitungBiaya()`; hasilnya LUNAS atau GAGAL dan dapat dicoba lagi. Aturan: R15–R18. OOP: interface, polimorfisme, pola strategi, dan factory.
 - **F7 Absensi dan penyelesaian sesi (Naufal).** Class: `Absensi`, `StatusAbsensi`. Alur: mentor mencatat hadir, tidak hadir, atau izin; booking menjadi SELESAI. Aturan: R19. OOP: komposisi dengan `Booking`, penjaga status di `Booking.tambahAbsensi`, dan `Absensi.isHadir()`.
 - **F8 Rating dan ulasan (Ilyas).** Class: `Rating`. Alur: siswa memberi skor 1–5 dan ulasan untuk sesi selesai yang dihadiri; rata-rata mentor dihitung dari data. Aturan: R20, R21. OOP: encapsulation (validasi skor di konstruktor lewat `isSkorValid(int)` statis) dan nilai turunan yang tidak disimpan.
 - **F9 Administrasi (Ilyas).** Class: `Admin` (subclass `User`), `LaporanPlatform`, `AdminService`. Alur: admin memverifikasi atau mencabut verifikasi mentor, mengaktifkan atau menonaktifkan user, mengelola mapel, dan melihat laporan. Aturan: R22. OOP: inheritance, method yang hanya dapat dipanggil dengan objek `Admin` sebagai pelaku (`Mentor.verifikasi(Admin)`, `User.ubahStatusAktif(Admin, boolean)`).
-- **F10 Kelas (Jonatannael).** Class: `Kelas`. Alur: mentor membuat kelas dan menambah atau mengeluarkan siswa; siswa melihat kelas yang diikuti. Aturan: R23. OOP: agregasi `Kelas`–`Siswa` dan `Jenjang.cocokDengan`.
+- **F10 Kelas (Jonatannael).** Class: `Kelas`. Alur: mentor membuat kelas dan menambah siswa berdasarkan email atau mengeluarkannya; siswa melihat kelas yang diikuti. Aturan: R23. OOP: agregasi `Kelas`–`Siswa` dan `Jenjang.cocokDengan`.
 
 Kepemilikan class tetap seperti tabel di atas; detail tugas per langkah ada di `TASK.md`.
 
@@ -186,7 +186,7 @@ Keputusan berikut diusulkan dalam penyusunan dokumen ini dan dapat diubah lewat 
 4. Pembayaran baru boleh setelah booking DIKONFIRMASI; absensi baru boleh setelah LUNAS; rating hanya jika absensi HADIR.
 5. Absensi tidak memeriksa jam sesi (supaya bisa didemokan kapan saja).
 6. Admin dibuat dari variabel lingkungan saat startup pertama, bukan lewat registrasi.
-7. `Kelas`: mentor menambahkan siswa (berdasarkan email); siswa harus berjenjang sama.
+7. `Kelas`: mentor menambahkan siswa (berdasarkan email); siswa harus berjenjang cocok (`Jenjang.cocokDengan`).
 8. Tanpa Lombok; getter/setter ditulis manual.
 9. Tanpa Hexagonal/DDD penuh: paket dikelompokkan per fitur, bukan per lapisan.
 10. `MetodePembayaranFactory` membuat implementasi `MetodePembayaran` dari isi request pembayaran (satu-satunya tempat `switch` per metode).
@@ -194,6 +194,7 @@ Keputusan berikut diusulkan dalam penyusunan dokumen ini dan dapat diubah lewat 
 12. Tailwind CSS v4 dengan token desain lewat `@theme`; hanya tema terang (mode gelap di luar cakupan).
 13. Desain visual memakai skema warna **60-30-10**: 60% terang (Kertas/Putih), 30% Grafit, 10% **merah** (permintaan kelompok). Pilihan Grafit dan nama arah *Pensil dan Pena Merah* adalah usulan saya, ditulis di `DESIGN.md` bagian 2; arah visualnya dari skill frontend-design (lihat catatan di `DESIGN.md` bagian 11).
 14. Semantik `Jenjang.UMUM`: cocok dengan semua jenjang (`Jenjang.cocokDengan`), dipakai di pencarian, booking, dan kelas.
-15. Mentor baru belum punya tarif; tarif wajib diisi (> 0) sebelum menambah jadwal atau diverifikasi.
+15. Mentor baru belum punya tarif dan mapel; profil lengkap (tarif > 0 dan minimal satu mapel) diperlukan sebelum menambah jadwal atau diverifikasi.
 16. Semua aksi aktor lewat method pintu masuk pada class aktor (`Siswa`, `Mentor`); verifikasi mentor dan perubahan status aktif hanya lewat method yang menerima `Admin`, tanpa setter publik.
 17. `User.role` bukan atribut; role diturunkan dari subclass lewat method abstract `getRole()`.
+18. `Qris` memakai kode QR simulasi yang dibuat otomatis; tidak ada pemindaian sungguhan.

@@ -48,7 +48,7 @@ sequenceDiagram
     FE->>BC: POST /api/bookings {jadwalId, mapelId}
     BC->>BS: buat(siswaId, jadwalId, mapelId)
     BS->>DB: muat Siswa, Jadwal, Mapel
-    BS->>SW: buatBooking(jadwal, mapel)
+    BS->>SW: buatBooking(jadwal, mapel, bookingAktif)
     SW->>BK: new Booking(siswa, jadwal, mapel)
     BK->>JD: isTersedia(), tandaiDipesan()
     BS->>DB: simpan Booking (unique index menjaga balapan)
@@ -222,6 +222,7 @@ classDiagram
         +tambahAbsensi(StatusAbsensi s, String catatan) Absensi
         +tambahRating(int skor, String ulasan) Rating
         +isLunas() boolean
+        +dimilikiOleh(User u) boolean
     }
     class Pembayaran {
         -Long id
@@ -233,6 +234,7 @@ classDiagram
     }
     class MetodePembayaran {
         <<interface>>
+        +getKode() KodeMetode
         +getNamaMetode() String
         +proses(BigDecimal jumlah) boolean
     }
@@ -322,7 +324,7 @@ classDiagram
 | 3 | `User.login()` dan `User.logout()` | `login` jadi `AuthService`, domain hanya `cocokPassword()`; `logout` dihapus | Objek `User` belum ada sebelum dicari lewat email, jadi `login` tidak bisa jadi method instance. JWT bersifat stateless: logout cukup menghapus token di klien. |
 | 4 | `Booking.bayar()`, `tambahAbsensi()`, `tambahRating()` bertumpuk dengan `Pembayaran.bayar()`, `Mentor.catatAbsensi()`, `Siswa.beriRating()` | Satu operasi satu pemilik: `Siswa`/`Mentor` adalah pintu masuk yang memeriksa pelaku, `Booking` menjaga transisi status | Menghilangkan dua jalur untuk hal yang sama. |
 | 5 | `Pembayaran.bayar()` dan `memakai MetodePembayaran` | `Booking.bayar(metode)` membuat `Pembayaran`; `Pembayaran.proses(metode)` memanggil `metode.proses(jumlah)` | Pola strategi: perilaku pembayaran bisa berganti tanpa mengubah `Pembayaran`. Polimorfisme terlihat. |
-| 6 | `Jadwal.status` dan `isTersedia()` menyimpan hal yang sama | `isTersedia()` diturunkan dari `status` | Tidak ada dua sumber kebenaran. |
+| 6 | `Jadwal.status` dan `isTersedia()` menyimpan hal yang sama | `isTersedia()` diturunkan dari `status` (TERSEDIA) dan waktu (belum lewat) | Tidak ada dua sumber kebenaran. |
 | 7 | `Jadwal` tanpa durasi | Ditambah `hitungDurasiMenit()` dan `isBentrok()` | `hitungBiaya()` butuh durasi; proposal mewajibkan pencegahan slot bentrok. |
 | 8 | `Mentor` tanpa status verifikasi | Ditambah `terverifikasi` | `Admin.verifikasiMentor()` butuh atribut yang diubah. |
 | 9 | `Booking` tidak tahu mapel | Ditambah relasi `Booking → Mapel` | Sesi harus membahas satu mapel. |
@@ -362,27 +364,27 @@ classDiagram
 
 | Tabel | Kolom penting | Catatan |
 |---|---|---|
-| `users` | id, nama, email (unik), password_hash, role, aktif; khusus siswa: jenjang, sekolah; khusus mentor: bio, tarif_per_jam, terverifikasi | `SINGLE_TABLE` (kolom `role` = discriminator); `tarif_per_jam` boleh kosong sampai mentor mengisi profil, bila terisi harus > 0 (R3); check constraint menjaga kolom wajib per role |
+| `users` | id, nama, email (unik tanpa membedakan huruf: `UNIQUE INDEX` pada `lower(email)`, disimpan huruf kecil), password_hash, role, aktif; khusus siswa: jenjang, sekolah; khusus mentor: bio, tarif_per_jam, terverifikasi | `SINGLE_TABLE` (kolom `role` = discriminator); `tarif_per_jam` boleh kosong sampai mentor mengisi profil, bila terisi harus > 0 (R3); check constraint menjaga kolom wajib per role |
 | `mapel` | id, nama, jenjang | unik (nama, jenjang) |
 | `mentor_mapel` | mentor_id, mapel_id | kunci primer gabungan |
 | `jadwal` | id, mentor_id, tanggal, jam_mulai, jam_selesai, status | check jam_selesai > jam_mulai |
-| `booking` | id, siswa_id, jadwal_id, mapel_id, status, tarif_saat_booking, dibuat_pada | unique index parsial pada `jadwal_id` untuk status MENUNGGU/DIKONFIRMASI/SELESAI |
+| `booking` | id, siswa_id, jadwal_id, mapel_id, status, tarif_saat_booking, dibuat_pada, version (untuk `@Version`) | unique index parsial pada `jadwal_id` untuk status MENUNGGU/DIKONFIRMASI/SELESAI |
 | `pembayaran` | id, booking_id (unik), jumlah, status, metode, tanggal_bayar | satu baris per booking; implementasi `MetodePembayaran` bersifat transien dan tidak disimpan |
 | `absensi` | id, booking_id (unik), status, catatan, dicatat_pada | |
 | `rating` | id, booking_id (unik), skor, ulasan, dibuat_pada | check skor 1–5 |
 | `kelas` | id, mentor_id, nama, jenjang | |
 | `kelas_siswa` | kelas_id, siswa_id | kunci primer gabungan |
 
-Skema dikelola lewat migrasi Flyway `V<yyyyMMddHHmm>__<deskripsi>.sql` dan seterusnya; tidak memakai `ddl-auto` otomatis.
+Skema dikelola lewat migrasi Flyway `V<yyyyMMddHHmm>__<deskripsi>.sql` dan seterusnya; tidak memakai `ddl-auto` otomatis. Stempel waktu sebuah migrasi harus lebih baru daripada migrasi tabel yang direferensikan foreign key-nya (urutan: `users`, `mapel` dan `mentor_mapel`, `jadwal`, `booking`, lalu `pembayaran`, `absensi`, `rating`, `kelas`); ganti nama berkas bila perlu sebelum merge. `AksoraApplicationTests` menjalankan semua migrasi pada database kosong, sehingga urutan yang salah terdeteksi di CI.
 
 ## 6. Kontrak API
 
-Semua endpoint berawalan `/api`; respons JSON; kesalahan berformat seragam (`ProblemDetail`: status, judul, detail). Dokumentasi lengkap otomatis di Swagger UI (`/swagger-ui.html`).
+Semua endpoint berawalan `/api`; respons JSON; kesalahan berformat seragam (`ProblemDetail`: status, judul, detail). Dokumentasi lengkap otomatis di Swagger UI (`/swagger-ui.html`). Percobaan pembayaran selalu dijawab `200 OK` dengan field `status` (LUNAS atau GAGAL); `201` hanya untuk pembuatan sumber daya baru seperti booking.
 
 | Fitur | Endpoint | Peran |
 |---|---|---|
 | F1 | `POST /auth/register`, `POST /auth/login`, `GET /me`, `PUT /me`, `PUT /me/password` | publik / semua |
-| F2 | `GET /mapel`, `PUT /mentor/profil`, `POST /mentor/mapel/{mapelId}`, `DELETE /mentor/mapel/{mapelId}` | semua / MENTOR |
+| F2 | `GET /mapel` (publik), `GET /mentor/profil`, `PUT /mentor/profil`, `POST /mentor/mapel/{mapelId}`, `DELETE /mentor/mapel/{mapelId}` | publik / MENTOR |
 | F3 | `GET /mentors?mapelId=&jenjang=`, `GET /mentors/{id}` | SISWA |
 | F4 | `GET /mentors/{id}/jadwal`, `GET /mentor/jadwal`, `POST /mentor/jadwal`, `DELETE /mentor/jadwal/{id}` | SISWA / MENTOR |
 | F5 | `POST /bookings`, `GET /bookings` (isi menyesuaikan peran pemanggil), `GET /bookings/{id}`, `PATCH /bookings/{id}/konfirmasi`, `/tolak`, `/batal` | SISWA, MENTOR |
@@ -390,7 +392,7 @@ Semua endpoint berawalan `/api`; respons JSON; kesalahan berformat seragam (`Pro
 | F7 | `POST /bookings/{id}/absensi` | MENTOR |
 | F8 | `POST /bookings/{id}/rating`, `GET /mentors/{id}/rating` | SISWA / semua |
 | F9 | `GET /admin/mentors`, `PATCH /admin/mentors/{id}/verifikasi`, `/cabut-verifikasi`, `GET /admin/users`, `PATCH /admin/users/{id}/status`, `POST/PUT/DELETE /admin/mapel`, `GET /admin/laporan` | ADMIN |
-| F10 | `GET/POST /mentor/kelas`, `POST/DELETE /mentor/kelas/{id}/siswa`, `GET /siswa/kelas` | MENTOR / SISWA |
+| F10 | `GET/POST /mentor/kelas`, `POST /mentor/kelas/{id}/siswa`, `DELETE /mentor/kelas/{id}/siswa/{siswaId}`, `GET /siswa/kelas` | MENTOR / SISWA |
 
 `GET /me` mengembalikan data user beserta `menu`, yaitu daftar ID menu dari `getMenuDashboard()` (daftar ID di bagian 9.3); frontend membangun navigasi dari sana.
 
@@ -406,7 +408,7 @@ Semua endpoint berawalan `/api`; respons JSON; kesalahan berformat seragam (`Pro
   1. Path: `/api/auth/**` publik; `/api/admin/**` hanya ADMIN; `/api/mentor/**` hanya MENTOR; `/api/siswa/**` hanya SISWA; selain itu harus login.
   2. Method: `@PreAuthorize` pada endpoint yang membatasi peran.
   3. Kepemilikan: diperiksa di method pintu masuk pada class aktor (`siswa.batalkanBooking(b)`, `mentor.konfirmasiBooking(b)`) lewat `booking.dimilikiOleh(user)` dan `jadwal.getMentor()`, bukan hanya lewat peran. Service hanya memuat entity lalu memanggil method itu.
-- **Pengecualian publik:** `GET /api/mapel` dibuka untuk semua (katalog mapel); `POST`, `PUT`, dan `DELETE` pada mapel tetap sesuai peran — ADMIN untuk mengelola mapel.
+- **Pengecualian publik:** `GET /api/mapel` dibuka untuk publik tanpa login (`permitAll` hanya untuk metode GET; katalog mapel); `POST`, `PUT`, dan `DELETE` pada mapel tetap sesuai peran — ADMIN untuk mengelola mapel.
 - **CORS:** hanya origin dari `CORS_ORIGINS` (bawaan dev `http://localhost:5173`).
 - **Rahasia:** `JWT_SECRET`, kredensial database, dan kredensial admin dari variabel lingkungan; berkas `.env` tidak pernah di-commit.
 
@@ -423,7 +425,7 @@ Semua endpoint berawalan `/api`; respons JSON; kesalahan berformat seragam (`Pro
 | Bentrok keadaan (jadwal sudah dipesan, unique index terlanggar, versi usang) | `DataIntegrityViolationException`, `OptimisticLockingFailureException` | 409 |
 | Aturan bisnis dilanggar (R1–R23) | `AturanBisnisException` | 422 |
 
-**Transaksi:** satu method service publik = satu `@Transactional`. Method domain tidak membuka transaksi sendiri.
+**Transaksi:** satu method service publik = satu `@Transactional`. Method domain tidak membuka transaksi sendiri. Hasil pembayaran GAGAL adalah hasil normal, bukan pelanggaran aturan: `TransferBank.proses` dan `EWallet.proses` mengembalikan `false` (tidak melempar exception), `Pembayaran.proses` menyimpan status GAGAL dan `metode = m.getKode()`, dan `PembayaranService` kembali normal dengan respons berstatus GAGAL. Melempar exception akan me-rollback transaksi dan menghapus baris GAGAL yang dibutuhkan R16. Nama bank atau penyedia e-wallet yang kosong ditolak oleh konstruktor `TransferBank`/`EWallet` dengan `AturanBisnisException` (422) sebelum pembayaran diproses; hanya kegagalan validasi nomor yang menghasilkan status GAGAL.
 
 **Konkurensi:** dua siswa yang memesan slot yang sama dalam waktu bersamaan ditahan oleh unique index parsial `booking(jadwal_id)` untuk status aktif (R13); pelanggarannya diterjemahkan menjadi 409. `Booking` memakai `@Version` agar konfirmasi dan pembatalan yang bersamaan tidak saling menimpa.
 
