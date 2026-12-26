@@ -7,6 +7,8 @@ import { PlaceholderPage } from "./pages/PlaceholderPage.jsx";
 import { PublicPlaceholder } from "./pages/PublicPlaceholder.jsx";
 import { HalamanCariMentor } from "./features/pencarian/HalamanCariMentor.jsx";
 import { HalamanDetailMentor } from "./features/pencarian/HalamanDetailMentor.jsx";
+import { HalamanBookingSaya } from "./features/booking/HalamanBookingSaya.jsx";
+import { HalamanPermintaan } from "./features/booking/HalamanPermintaan.jsx";
 
 function placeholderRoute(title, description) {
   return <PlaceholderPage title={title} description={description} />;
@@ -42,6 +44,7 @@ export default function App() {
           path="/siswa/mentor/:id"
           element={<HalamanDetailMentor />}
         />
+        <Route path="/siswa/booking" element={<HalamanBookingSaya />} />
         <Route
           path="/siswa/*"
           element={placeholderRoute(
@@ -66,6 +69,7 @@ export default function App() {
             "Pengelolaan slot jadwal mentor akan dibangun pada F4.",
           )}
         />
+        <Route path="/mentor/permintaan" element={<HalamanPermintaan />} />
         <Route
           path="/mentor/*"
           element={placeholderRoute(

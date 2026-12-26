@@ -89,9 +89,6 @@ export function HalamanCariMentor() {
       <h1 className="font-judul text-[25px] leading-8 text-grafit md:text-[31px] md:leading-9">
         Cari mentor
       </h1>
-      <p className="mt-2 max-w-prose text-base text-grafit-pudar">
-        Temukan mentor sesuai mata pelajaran dan jenjangmu.
-      </p>
 
       <form
         className="mt-6 grid gap-4 md:grid-cols-[1fr_1fr_auto] md:items-end"
