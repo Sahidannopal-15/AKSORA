@@ -51,6 +51,7 @@ Untuk pekerjaan tampilan, ikuti `DESIGN.md` dan skill **frontend-design**; skill
 
 - Hanya token dan komponen di `DESIGN.md`; tidak ada hex mentah, radius baru, atau warna di luar bagian 3.1.
 - Skema **60-30-10**: 60% Kertas/Putih, 30% Grafit, 10% Merah pena. Merah hanya sebagai aksen (tombol Utama, slot dipilih, kesalahan, centang); maksimal dua tombol Utama terlihat bersamaan.
+- Teks di atas Merah selalu Putih, teks di atas Grafit selalu Putih atau Grafit terang. Gaya global elemen hanya di dalam `@layer base`; tautan bertampilan tombol memakai komponen `Button`. Ukur kontras di browser, bukan hanya dari berkas token.
 - Satu momen berani saja (Papan Jadwal dan centang pena merah). Tanpa animasi masuk saat gulir, tanpa kartu seragam, tanpa label HURUF BESAR.
 - Teks antarmuka berbahasa Indonesia, sapaan "kamu", nama aksi sama di tombol dan toast (`DESIGN.md` bagian 7). Uang dan tanggal lewat `lib/format.js`.
 - Sebelum menyatakan halaman selesai, jalankan daftar periksa `DESIGN.md` bagian 9, termasuk uji pada lebar 375, 768, 1024, dan 1440px.

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "../auth/useAuth.js";
 import { getMenuItems } from "../routes/menu.js";
 
@@ -89,18 +89,7 @@ function UserMenu() {
 
 export function AppShell() {
   const { user } = useAuth();
-  const location = useLocation();
   const menuItems = useMemo(() => getMenuItems(user?.menu ?? []), [user?.menu]);
-
-  const title = useMemo(() => {
-    const exact = menuItems.find((item) => item.path === location.pathname);
-    if (exact) return exact.label;
-
-    const parent = menuItems.find((item) =>
-      location.pathname.startsWith(`${item.path}/`),
-    );
-    return parent?.label ?? "Akun saya";
-  }, [menuItems, location.pathname]);
 
   return (
     <div className="min-h-dvh bg-kertas text-grafit font-isi">
@@ -127,10 +116,10 @@ export function AppShell() {
                   <NavLink
                     to={item.path}
                     className={({ isActive }) =>
-                      `relative flex items-center gap-3 rounded-kontrol border-l-4 px-3 py-2.5 text-sm transition-colors ${
+                      `relative flex items-center gap-3 rounded-kontrol border-l-[3px] border-l-transparent px-3 py-2.5 text-sm transition-colors ${
                         isActive
-                          ? "border-merah-pena bg-grafit-pudar font-bold text-putih"
-                          : "border-transparent text-grafit-terang hover:bg-grafit-pudar/60 hover:text-putih"
+                          ? "border-l-merah-pena bg-grafit-tinggi font-bold text-putih"
+                          : "text-grafit-terang hover:bg-grafit-pudar/60 hover:text-putih"
                       }`
                     }
                   >
@@ -147,8 +136,10 @@ export function AppShell() {
       <div className="md:pl-60">
         <header className="sticky top-0 z-30 border-b border-garis-buku bg-putih">
           <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-4 px-4 md:px-8">
-            <p className="font-judul text-xl text-grafit">{title}</p>
-            <UserMenu />
+            <span className="font-judul text-xl text-grafit md:hidden">Aksora</span>
+            <div className="ml-auto">
+              <UserMenu />
+            </div>
           </div>
         </header>
 
@@ -176,8 +167,10 @@ export function AppShell() {
                 key={item.id}
                 to={item.path}
                 className={({ isActive }) =>
-                  `flex flex-col items-center gap-1 px-2 py-2 text-[13px] ${
-                    isActive ? "font-bold text-putih" : "text-grafit-terang"
+                  `relative flex flex-col items-center gap-1 border-l-[3px] border-l-transparent px-2 py-2 text-[13px] ${
+                    isActive
+                      ? "border-l-merah-pena bg-grafit-tinggi font-bold text-putih"
+                      : "text-grafit-terang"
                   }`
                 }
               >
