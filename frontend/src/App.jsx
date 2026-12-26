@@ -5,6 +5,8 @@ import { AccountPlaceholder } from "./pages/AccountPlaceholder.jsx";
 import { Landing } from "./pages/Landing.jsx";
 import { PlaceholderPage } from "./pages/PlaceholderPage.jsx";
 import { PublicPlaceholder } from "./pages/PublicPlaceholder.jsx";
+import { HalamanCariMentor } from "./features/pencarian/HalamanCariMentor.jsx";
+import { HalamanDetailMentor } from "./features/pencarian/HalamanDetailMentor.jsx";
 
 function placeholderRoute(title, description) {
   return <PlaceholderPage title={title} description={description} />;
@@ -35,12 +37,10 @@ export default function App() {
         }
       >
         <Route path="/siswa" element={<Navigate to="/siswa/mentor" replace />} />
+        <Route path="/siswa/mentor" element={<HalamanCariMentor />} />
         <Route
-          path="/siswa/mentor"
-          element={placeholderRoute(
-            "Cari mentor",
-            "Pencarian mentor berdasarkan mapel dan jenjang akan dibangun pada F3.",
-          )}
+          path="/siswa/mentor/:id"
+          element={<HalamanDetailMentor />}
         />
         <Route
           path="/siswa/*"
