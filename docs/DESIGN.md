@@ -46,7 +46,7 @@ Aturan pemakaian merah (agar tetap menjadi aksen, bukan warna dominan):
 - **Uji mata menyipit:** pada tiap layar, merah harus terlihat sebagai beberapa titik kecil yang langsung menunjukkan "di sini tindakannya". Bila merah terasa menutupi layar, kurangi.
 - **Warna fungsional di luar 60-30-10:** hijau (Selesai, Lunas) dan amber (Menunggu) hanya muncul pada lencana kecil dan selalu berpasangan dengan ikon dan teks. Mereka bukan bagian skema.
 
-**Merah punya dua arti** (aksi utama dan kesalahan). Agar tidak membingungkan: kesalahan **selalu** berupa ikon `TriangleAlert` + teks di dekat kolom dan tidak pernah tombol terisi; tombol Utama selalu berlabel kata kerja ("Pesan sesi"); aksi merusak berupa tombol garis tepi merah dan selalu lewat dialog yang menyebut akibatnya.
+**Merah punya dua arti** (aksi utama dan kesalahan). Agar tidak membingungkan: kesalahan **selalu** berupa ikon `TriangleAlert` + teks di dekat kolom dan tidak pernah tombol terisi; tombol Utama selalu berlabel kata kerja ("Pesan sesi"); pemicu aksi merusak berupa tombol Sekunder yang membuka dialog menyebut akibatnya; merah baru muncul pada tombol konfirmasi di dalam dialog.
 
 ### 2.2 Tinjauan rencana terhadap pola bawaan
 
@@ -69,6 +69,7 @@ Rencana diperiksa terhadap pola yang membuat halaman terlihat dibuat otomatis, l
 | Grafit | `#343B49` | 30% | Teks utama, sidebar, kepala tabel, panel masuk | 10,4:1 di Kertas; 11,2:1 di Putih; teks Putih di atas Grafit 11,2:1 |
 | Grafit pudar | `#5B6272` | 30% | Teks sekunder, keterangan | 5,7:1 di Kertas; 6,1:1 di Putih |
 | Grafit terang | `#C9CEDA` | 30% | Teks menu tidak aktif di atas Grafit | 7,1:1 di Grafit |
+| Grafit tinggi | `#454E60` | 30% | Latar menu aktif di atas Grafit | Teks Putih 8,4:1; Grafit terang 5,3:1 |
 | Merah pena | `#C8102E` | 10% | Tombol Utama, slot dipilih, kesalahan | 5,4:1 di Kertas; teks Putih di atasnya 5,9:1 |
 | Merah pena (hover) | `#A50D25` | 10% | Keadaan hover/tekan tombol Utama | Teks Putih 7,8:1 |
 | Merah muda | `#FCE9EC` | 10% | Latar slot dipilih dan lencana Ditolak/Gagal | Merah di atasnya 5,0:1; Grafit 9,6:1 |
@@ -84,6 +85,18 @@ Warna status (fungsional, selalu dengan ikon + teks, lihat 4.3):
 | Ditolak / Gagal (merah) | `#C8102E` | `#FCE9EC` | 5,0:1 |
 | Dibatalkan (abu) | `#5B6272` | `#ECEEF2` | 5,3:1 |
 | Selesai / Lunas (hijau) | `#176B3F` | `#DDF3E6` | 5,6:1 |
+
+**Pasangan warna wajib.** Kontras diukur pada warna yang benar-benar tampil di browser, bukan hanya di berkas token:
+
+| Permukaan | Teks dan ikon yang wajib dipakai | Dilarang |
+|---|---|---|
+| Merah pena (tombol Utama) | Putih (5,9:1; hover 7,8:1) | Grafit di atas Merah (hanya 1,9:1) |
+| Grafit (sidebar, navigasi bawah, kepala tabel, panel masuk) | Putih untuk judul dan item aktif; Grafit terang untuk item tidak aktif | Grafit atau Grafit pudar di atas Grafit |
+| Grafit tinggi (latar menu aktif) | Putih | Teks gelap |
+| Merah muda (slot dipilih, lencana Ditolak/Gagal) | Merah pena atau Grafit | Teks Putih |
+| Kertas, Putih | Grafit atau Grafit pudar | Grafit terang |
+
+Aturan ini berlaku sama untuk `<button>` dan untuk tautan (`<a>`, `Link`) yang tampil sebagai tombol atau item menu. Warna teks ditentukan oleh komponennya sendiri, bukan oleh gaya global elemen.
 
 Aturan: tidak ada hex mentah di dalam komponen; semuanya lewat token (`bg-kertas`, `text-grafit`, `border-garis-kontrol`). Batang penanda menu aktif berwarna merah di atas Grafit tidak membawa informasi sendirian: menu aktif juga bertulisan tebal Putih dan berlatar lebih terang.
 
@@ -146,6 +159,7 @@ Gerak yang berjalan sendiri tidak dipakai. Gerak hanya menjawab tindakan penggun
   --color-grafit: #343B49;
   --color-grafit-pudar: #5B6272;
   --color-grafit-terang: #C9CEDA;
+  --color-grafit-tinggi: #454E60;
   --color-garis-kontrol: #737A8C;
   /* 10% */
   --color-merah-pena: #C8102E;
@@ -165,12 +179,17 @@ Gerak yang berjalan sendiri tidak dipakai. Gerak hanya menjawab tindakan penggun
   --radius-kontrol: 8px;
 }
 
-html { font-family: var(--font-isi); background: var(--color-kertas); color: var(--color-grafit); }
-h1, h2, h3 { font-family: var(--font-judul); }
-:focus-visible { outline: 3px solid var(--color-grafit); outline-offset: 2px; }
-.di-atas-grafit :focus-visible { outline-color: var(--color-putih); }   /* sidebar, navigasi bawah, panel masuk */
+@layer base {
+  html { font-family: var(--font-isi); background: var(--color-kertas); color: var(--color-grafit); }
+  h1, h2, h3 { font-family: var(--font-judul); }
+  a { color: inherit; }   /* warna tautan ditentukan komponen, bukan gaya global */
+  :focus-visible { outline: 3px solid var(--color-grafit); outline-offset: 2px; }
+  .di-atas-grafit :focus-visible { outline-color: var(--color-putih); }   /* sidebar, navigasi bawah, panel masuk */
+}
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 ```
+
+**Semua gaya global elemen (`html`, `a`, `button`, `h1`, dan seterusnya) ditulis di dalam `@layer base`.** Di Tailwind v4, aturan di luar layer mengalahkan semua kelas utilitas. Aturan seperti `a { color: ... }` tanpa layer akan menimpa `text-putih` pada tautan bertampilan tombol dan teks item sidebar, sehingga teks menjadi gelap di atas Merah atau Grafit.
 
 ## 4. Komponen
 
@@ -180,12 +199,12 @@ Semua komponen ada di `frontend/src/components/ui/` dan dipakai bersama oleh sel
 
 | Varian | Tampilan | Dipakai untuk |
 |---|---|---|
-| Utama | Latar Merah pena, teks Putih; hover Merah pena (hover) | Aksi terpenting (Cari, Pesan sesi, Bayar). Maksimal dua terlihat bersamaan |
+| Utama | Latar Merah pena, teks Putih (juga bila dirender sebagai tautan); hover Merah pena (hover) | Aksi terpenting (Cari, Pesan sesi, Bayar). Maksimal dua terlihat bersamaan |
 | Sekunder | Latar Putih, border Garis kontrol, teks Grafit | Aksi pendamping (Tolak, Kembali, aksi baris) |
-| Merusak | Latar Putih, border dan teks Merah pena, ikon `Trash2` atau sesuai aksi | Batalkan sesi, Hapus jadwal, Nonaktifkan; selalu membuka dialog konfirmasi |
+| Merusak | Latar Merah pena, teks Putih, ikon `Trash2` atau sesuai aksi | Hanya tombol konfirmasi di dalam dialog (Batalkan sesi, Hapus jadwal, Nonaktifkan). Pemicunya di halaman memakai Sekunder |
 | Teks | Tanpa border, teks Grafit bergaris bawah; hover Merah pena | Aksi ringan dan tautan |
 
-Tinggi minimum 44px, jarak antartombol minimal 8px. Saat proses berjalan: tombol dinonaktifkan, spinner kecil muncul, label tetap; kabar "Memproses" disampaikan ke pembaca layar lewat `aria-live`. Tombol hanya berisi ikon wajib punya `aria-label`. Tidak ada `→` di ujung label.
+Tinggi minimum 44px, jarak antartombol minimal 8px. Saat proses berjalan: tombol dinonaktifkan, spinner kecil muncul, label tetap; kabar "Memproses" disampaikan ke pembaca layar lewat `aria-live`. Tombol hanya berisi ikon wajib punya `aria-label`. Tidak ada `→` di ujung label. Tombol yang berpindah halaman dirender sebagai tautan oleh komponen `Button` yang sama, sehingga warna dan ukurannya identik dengan tombol biasa.
 
 ### 4.2 Field formulir
 
@@ -212,6 +231,8 @@ Warna tidak pernah menjadi satu-satunya penanda: setiap lencana berisi **ikon + 
 | Pembayaran `GAGAL` | Gagal, coba lagi | `TriangleAlert` | merah |
 | Mentor terverifikasi | Terverifikasi | `ShieldCheck` | netral |
 | Absensi `HADIR` / `TIDAK_HADIR` / `IZIN` | Hadir / Tidak hadir / Izin | `UserCheck` / `UserX` / `CalendarOff` | hijau / merah / abu |
+
+Lencana pembayaran hanya ditampilkan bila booking berstatus DIKONFIRMASI atau SELESAI. Untuk MENUNGGU, DITOLAK, dan DIBATALKAN lencana pembayaran tidak muncul, karena memang tidak ada yang dibayar; ini mengurangi bising pada daftar.
 
 Perubahan status yang terjadi tanpa pindah halaman diumumkan lewat `role="status"` dengan kalimat utuh ("Sesi dikonfirmasi"), bukan hanya angka atau warna.
 
@@ -241,8 +262,8 @@ Implementasi: tiap slot adalah `<button>` dengan `aria-pressed`, nama aksesibel 
 
 Hasil pencarian mentor, riwayat booking, permintaan masuk, dan kelas memakai **baris** yang dipisah garis Garis buku:
 
-- Kiri: identitas (nama, mapel, tanggal/jam). Tengah: informasi pendukung (rating, tarif, biaya). Kanan: lencana status dan aksi.
-- Aksi pada baris memakai Sekunder; tombol Utama dipakai hanya untuk aksi yang menjadi tujuan layar (misalnya "Bayar Rp127.500" pada booking yang menunggu pembayaran).
+- Kiri, tiga tingkat: nama (subjudul 20/28, misalnya "Fisika SMP"), satu baris keterangan (mentor, tanggal, jam; 13/18 Grafit pudar), dan satu baris biaya atau tarif (16/24 tebal). Kanan: lencana status, lalu aksi.
+- Satu baris memuat paling banyak satu tombol Utama (aksi yang menjadi tujuan layar, misalnya "Bayar Rp127.500"). Aksi lain memakai Sekunder, termasuk pemicu aksi merusak seperti "Batalkan sesi"; merah muncul lagi hanya pada konfirmasi di dalam dialog.
 - Seluruh baris tidak bisa diklik; yang bisa diklik hanya tautan dan tombol di dalamnya.
 - Di ponsel, tiga kolom ditumpuk vertikal; aksi tetap terlihat tanpa gulir di dalam baris.
 
@@ -251,7 +272,7 @@ Hasil pencarian mentor, riwayat booking, permintaan masuk, dan kelas memakai **b
 | Komponen | Aturan singkat |
 |---|---|
 | Tabel (admin) | Kepala tabel Grafit dengan teks Putih; garis antarbaris, tanpa zebra; angka rata kanan; di bawah 768px menjadi daftar bertumpuk, bukan gulir horizontal |
-| Dialog konfirmasi | Untuk aksi tak terpulihkan (Batalkan sesi, Hapus jadwal, Nonaktifkan user); fokus terkurung dalam dialog, `Esc` menutup, tombol batal selalu ada; judul menyebut akibatnya, label tombol utama menyebut aksinya ("Batalkan sesi"), bukan "OK" |
+| Dialog konfirmasi | Untuk aksi tak terpulihkan (Batalkan sesi, Hapus jadwal, Nonaktifkan user); fokus terkurung dalam dialog, `Esc` menutup, tombol batal selalu ada; judul menyebut akibatnya, tombol konfirmasi memakai varian Merusak dan labelnya menyebut aksinya ("Batalkan sesi"), bukan "OK" |
 | Toast | `role="status"`, hilang dalam 5 detik, bisa ditutup; kata kerjanya sama dengan tombol pemicu (bagian 7.2) |
 | Rating | Bintang Grafit + teks ("4,8 dari 5"); input memakai grup radio 1–5 yang bisa dioperasikan keyboard |
 | Keadaan kosong | Satu kalimat penjelas + satu aksi (bagian 7.3) |
@@ -264,10 +285,10 @@ Hasil pencarian mentor, riwayat booking, permintaan masuk, dan kelas memakai **b
 
 | Lebar layar | Navigasi | Isi |
 |---|---|---|
-| ≥ 768px | Sidebar Grafit 240px berisi menu peran (aktif: latar lebih terang, teks tebal Putih, batang merah 3px di kiri); bilah atas Putih berisi judul halaman dan menu avatar | Satu kolom isi di atas Kertas, maksimal 1120px |
-| < 768px | Bilah atas Putih (judul + avatar) dan **navigasi bawah** Grafit 4 item (ikon + label) | Satu kolom penuh, jarak tepi 16px |
+| ≥ 768px | Sidebar Grafit 240px berisi menu peran (aktif: latar Grafit tinggi, teks dan ikon tebal Putih, batang merah 3px di kiri; tidak aktif: teks dan ikon Grafit terang); bilah atas Putih berisi menu avatar saja, karena judul halaman cukup satu kali di `h1` | Satu kolom isi di atas Kertas, maksimal 1120px |
+| < 768px | Bilah atas Putih (nama Aksora + avatar) dan **navigasi bawah** Grafit 4 item (ikon + label) | Satu kolom penuh, jarak tepi 16px |
 
-Semua teks rata kiri. Angka dalam tabel rata kanan. Tidak ada teks isi yang rata tengah (kecuali pesan keadaan kosong yang pendek).
+Judul halaman tidak diikuti kalimat pengantar kecuali kalimat itu memuat informasi (jumlah item, batas, tenggat). Semua teks rata kiri. Angka dalam tabel rata kanan. Tidak ada teks isi yang rata tengah (kecuali pesan keadaan kosong yang pendek).
 
 Peta menu (ID dari `GET /me`, lihat `ARCHITECTURE.md` 9.3):
 
@@ -506,7 +527,9 @@ Setiap anggota memeriksa halamannya sebelum membuka pull request.
 
 - [ ] Hanya memakai token dan komponen dari dokumen ini (tidak ada hex mentah, tidak ada radius baru, tidak ada warna di luar bagian 3.1).
 - [ ] **Uji 60-30-10:** menyipitkan mata ke layar, merah hanya terlihat sebagai titik-titik kecil (tombol Utama, slot dipilih, penanda menu, kesalahan); area terang mendominasi; Grafit terbatas pada navigasi, teks, dan kepala tabel.
-- [ ] Maksimal dua tombol Utama terlihat bersamaan; aksi merusak memakai varian Merusak dan lewat dialog.
+- [ ] Maksimal dua tombol Utama terlihat bersamaan; pemicu aksi merusak memakai Sekunder dan membuka dialog, tombol konfirmasinya memakai varian Merusak.
+- [ ] Kontras diukur pada warna yang tampil di browser (warna terhitung) untuk tombol Utama, tautan bertampilan tombol, item sidebar aktif dan tidak aktif, serta lencana; semuanya minimal 4,5:1.
+- [ ] Tidak ada aturan warna global di luar `@layer base`.
 - [ ] Judul halaman satu `h1`; semua kontrol punya label terlihat atau `aria-label`.
 - [ ] Bisa dioperasikan penuh dengan keyboard; cincin fokus terlihat di semua elemen.
 - [ ] Status dan kesalahan memakai ikon atau teks, bukan hanya warna.
