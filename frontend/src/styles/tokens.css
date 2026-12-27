@@ -12,6 +12,7 @@
   --color-grafit: #343B49;
   --color-grafit-pudar: #5B6272;
   --color-grafit-terang: #C9CEDA;
+  --color-grafit-tinggi: #454E60;
   --color-garis-kontrol: #737A8C;
   /* 10% */
   --color-merah-pena: #C8102E;
@@ -31,45 +32,47 @@
   --radius-kontrol: 8px;
 }
 
-html {
-  font-family: var(--font-isi);
-  background: var(--color-kertas);
-  color: var(--color-grafit);
-  color-scheme: light;
-  scroll-padding-top: 5rem;
-  scroll-padding-bottom: 7rem;
-}
+@layer base {
+  html {
+    font-family: var(--font-isi);
+    background: var(--color-kertas);
+    color: var(--color-grafit);
+    color-scheme: light;
+    scroll-padding-top: 5rem;
+    scroll-padding-bottom: 7rem;
+  }
 
-body {
-  margin: 0;
-}
+  body {
+    margin: 0;
+  }
 
-h1,
-h2,
-h3 {
-  font-family: var(--font-judul);
-}
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-judul);
+  }
 
-a {
-  color: inherit;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
-}
+  a {
+    color: inherit; /* warna tautan ditentukan komponen, bukan gaya global */
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+  }
 
-:focus-visible {
-  outline: 3px solid var(--color-grafit);
-  outline-offset: 2px;
-}
+  :focus-visible {
+    outline: 3px solid var(--color-grafit);
+    outline-offset: 2px;
+  }
 
-.di-atas-grafit :focus-visible {
-  outline-color: var(--color-putih);
-}
+  .di-atas-grafit :focus-visible {
+    outline-color: var(--color-putih);
+  }
 
-input[aria-invalid="true"],
-select[aria-invalid="true"],
-textarea[aria-invalid="true"] {
-  border-color: var(--color-merah-pena);
-  border-width: 2px;
+  input[aria-invalid="true"],
+  select[aria-invalid="true"],
+  textarea[aria-invalid="true"] {
+    border-color: var(--color-merah-pena);
+    border-width: 2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,0 +1,164 @@
+import { Link, useParams } from "react-router-dom";
+import { ArrowLeft, TriangleAlert } from "lucide-react";
+
+import { ambilMentor } from "../../api/pencarian.js";
+import { Badge } from "../../components/ui/Badge.jsx";
+import { Button } from "../../components/ui/Button.jsx";
+import { EmptyState } from "../../components/ui/EmptyState.jsx";
+import { Skeleton } from "../../components/ui/Skeleton.jsx";
+import { useAsync } from "../../lib/useAsync.js";
+import { formatRating, formatRupiah } from "../../lib/format.js";
+
+function pesanError(error) {
+  if (!error) {
+    return "Tidak bisa memuat profil mentor. Periksa koneksi, lalu coba lagi.";
+  }
+
+  if (error.status === 404) {
+    return "Mentor tidak ditemukan. Mungkin datanya sudah dihapus.";
+  }
+
+  return (
+    error.detail ??
+    error.message ??
+    "Tidak bisa memuat profil mentor. Periksa koneksi, lalu coba lagi."
+  );
+}
+
+export function HalamanDetailMentor() {
+  const { id } = useParams();
+  const { data: mentor, error, loading, reload } = useAsync(
+    () => ambilMentor(id),
+    [id],
+  );
+
+  if (loading) {
+    return (
+      <section className="mx-auto max-w-[1120px]">
+        <Skeleton className="h-5 w-40" label="Memuat kembali ke daftar" />
+        <Skeleton className="mt-6 h-10 w-72 max-w-full" label="Memuat nama mentor" />
+        <Skeleton className="mt-3 h-4 w-full max-w-prose" label="Memuat biografi" />
+        <Skeleton className="mt-8 h-8 w-48" label="Memuat daftar mapel" />
+        <div className="mt-3 space-y-2">
+          <Skeleton className="h-12 w-full" label="Memuat mapel" />
+          <Skeleton className="h-12 w-full" label="Memuat mapel" />
+        </div>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section className="mx-auto max-w-[1120px]">
+        <div
+          role="alert"
+          className="border border-merah-pena bg-merah-muda p-4"
+        >
+          <div className="flex items-start gap-2">
+            <TriangleAlert
+              className="mt-0.5 h-5 w-5 shrink-0 text-merah-pena"
+              aria-hidden="true"
+            />
+            <div className="flex-1">
+              <h2 className="text-sm font-semibold text-merah-pena">
+                Profil mentor gagal dimuat
+              </h2>
+              <p className="mt-1 text-sm text-grafit">{pesanError(error)}</p>
+              {error.status === 404 ? (
+                <Link
+                  to="/siswa/mentor"
+                  className="mt-3 inline-flex min-h-11 items-center rounded-kontrol border border-garis-kontrol bg-putih px-4 text-sm font-medium text-grafit hover:bg-kertas"
+                >
+                  Kembali ke daftar mentor
+                </Link>
+              ) : (
+                <Button
+                  variant="sekunder"
+                  className="mt-3"
+                  onClick={reload}
+                >
+                  Coba lagi
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (!mentor) {
+    return (
+      <section className="mx-auto max-w-[1120px]">
+        <EmptyState
+          icon={TriangleAlert}
+          title="Mentor tidak ditemukan"
+          description="Mentor ini tidak ada atau datanya sudah dihapus."
+          action={
+            <Link
+              to="/siswa/mentor"
+              className="inline-flex min-h-11 items-center rounded-kontrol border border-garis-kontrol bg-putih px-4 text-sm font-medium text-grafit hover:bg-kertas"
+            >
+              Kembali ke daftar mentor
+            </Link>
+          }
+        />
+      </section>
+    );
+  }
+
+  const adaRating =
+    mentor.ratingRataRata !== null && mentor.ratingRataRata !== undefined;
+  const teksRating = adaRating
+    ? `${formatRating(mentor.ratingRataRata)} (${mentor.jumlahRating} ulasan)`
+    : "Belum ada rating";
+
+  return (
+    <section className="mx-auto max-w-[1120px]">
+      <Link
+        to="/siswa/mentor"
+        className="inline-flex items-center gap-1.5 text-sm text-grafit-pudar hover:text-merah-pena"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        Kembali ke daftar mentor
+      </Link>
+
+      <header className="mt-4 border-b border-garis-buku pb-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="font-judul text-[25px] leading-8 text-grafit md:text-[31px] md:leading-9">
+            {mentor.nama}
+          </h1>
+          {mentor.terverifikasi && <Badge status="TERVERIFIKASI" />}
+        </div>
+        <p className="mt-2 text-sm text-grafit-pudar">{teksRating}</p>
+        <p className="mt-4 max-w-prose text-base text-grafit">{mentor.bio}</p>
+        <p className="mt-3 text-sm text-grafit">
+          {formatRupiah(mentor.tarifPerJam)} per jam
+        </p>
+      </header>
+
+      <section aria-labelledby="daftar-mapel-mentor" className="mt-8">
+        <h2
+          id="daftar-mapel-mentor"
+          className="font-judul text-xl text-grafit"
+        >
+          Mata pelajaran
+        </h2>
+        <ul className="mt-2 border-y border-garis-buku divide-y divide-garis-buku">
+          {mentor.daftarMapel.map((mapel) => (
+            <li
+              key={mapel.id}
+              className="flex flex-wrap items-center justify-between gap-1 py-3"
+            >
+              <span className="text-sm text-grafit">{mapel.nama}</span>
+              <span className="text-sm text-grafit-pudar">{mapel.jenjang}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* TODO Izanaqi: PapanJadwal — komponen PapanJadwal (pilih slot jadwal) akan dipasang di sini. */}
+      {/* TODO Ilyas: daftar ulasan — komponen daftar ulasan akan dipasang di sini. */}
+    </section>
+  );
+}
