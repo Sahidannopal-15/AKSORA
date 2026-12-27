@@ -9,6 +9,7 @@ import { HalamanCariMentor } from "./features/pencarian/HalamanCariMentor.jsx";
 import { HalamanDetailMentor } from "./features/pencarian/HalamanDetailMentor.jsx";
 import { HalamanBookingSaya } from "./features/booking/HalamanBookingSaya.jsx";
 import { HalamanPermintaan } from "./features/booking/HalamanPermintaan.jsx";
+import { HalamanProfilMentor } from "./features/mentor/HalamanProfilMentor.jsx";
 
 function placeholderRoute(title, description) {
   return <PlaceholderPage title={title} description={description} />;
@@ -70,6 +71,7 @@ export default function App() {
           )}
         />
         <Route path="/mentor/permintaan" element={<HalamanPermintaan />} />
+        <Route path="/mentor/profil" element={<HalamanProfilMentor />} />
         <Route
           path="/mentor/*"
           element={placeholderRoute(
