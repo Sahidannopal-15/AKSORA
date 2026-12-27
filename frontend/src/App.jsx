@@ -5,6 +5,7 @@ import { AccountPlaceholder } from "./pages/AccountPlaceholder.jsx";
 import { Landing } from "./pages/Landing.jsx";
 import { PlaceholderPage } from "./pages/PlaceholderPage.jsx";
 import { PublicPlaceholder } from "./pages/PublicPlaceholder.jsx";
+import { HalamanJadwal } from "./features/jadwal/HalamanJadwal.jsx";
 import { HalamanCariMentor } from "./features/pencarian/HalamanCariMentor.jsx";
 import { HalamanDetailMentor } from "./features/pencarian/HalamanDetailMentor.jsx";
 import { HalamanBookingSaya } from "./features/booking/HalamanBookingSaya.jsx";
@@ -62,13 +63,7 @@ export default function App() {
         }
       >
         <Route path="/mentor" element={<Navigate to="/mentor/jadwal" replace />} />
-        <Route
-          path="/mentor/jadwal"
-          element={placeholderRoute(
-            "Jadwal",
-            "Pengelolaan slot jadwal mentor akan dibangun pada F4.",
-          )}
-        />
+        <Route path="/mentor/jadwal" element={<HalamanJadwal />} />
         <Route path="/mentor/permintaan" element={<HalamanPermintaan />} />
         <Route
           path="/mentor/*"
