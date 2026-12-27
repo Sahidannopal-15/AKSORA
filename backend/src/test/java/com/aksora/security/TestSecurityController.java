@@ -1,12 +1,15 @@
 package com.aksora.security;
 
+import org.springframework.boot.test.context.TestComponent;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
  * Controller tiruan untuk menguji aturan path per peran; hanya ada di test
- * dan tidak pernah ikut build produksi.
+ * dan tidak pernah ikut build produksi. Memakai {@link TestComponent} agar
+ * tidak ikut ter-scan oleh {@code AksoraApplicationTests}.
  */
+@TestComponent
 @RestController
 public class TestSecurityController {
 
