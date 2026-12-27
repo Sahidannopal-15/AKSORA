@@ -2,6 +2,7 @@ package com.aksora.mapel;
 
 import com.aksora.common.enums.Jenjang;
 import com.aksora.common.exception.AturanBisnisException;
+import java.util.Objects;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -79,5 +80,21 @@ public class Mapel {
 
     public void ubahJenjang(Jenjang jenjang) {
         this.jenjang = validasiJenjang(jenjang);
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Mapel other)) {
+            return false;
+        }
+        return Objects.equals(getNama(), other.getNama()) && getJenjang() == other.getJenjang();
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getNama(), getJenjang());
     }
 }
