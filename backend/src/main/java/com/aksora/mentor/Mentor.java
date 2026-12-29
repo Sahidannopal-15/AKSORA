@@ -5,8 +5,10 @@ import com.aksora.common.enums.Role;
 import com.aksora.common.exception.AturanBisnisException;
 import com.aksora.common.exception.DilarangException;
 import com.aksora.common.exception.TidakDitemukanException;
+import com.aksora.jadwal.Jadwal;
 import com.aksora.mapel.Mapel;
 import com.aksora.user.User;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
@@ -14,7 +16,11 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -22,11 +28,10 @@ import java.util.Set;
 
 /**
  * Entitas domain Mentor (F2): menyimpan bio, tarif per jam, status verifikasi,
- * dan himpunan mata pelajaran yang diajarkan.
+ * himpunan mata pelajaran yang diajarkan, serta komposisi daftar jadwal.
  *
- * <p>TODO setelah {@code Jadwal} (Izanaqi) dan {@code Booking} penuh (Naufal)
- * merge ke {@code main}: tambahkan relasi {@code daftarJadwal},
- * {@code tambahJadwal}, {@code konfirmasiBooking}, {@code tolakBooking}, dan
+ * <p>TODO setelah {@code Booking} penuh (Naufal) merge ke {@code main}:
+ * tambahkan {@code konfirmasiBooking}, {@code tolakBooking}, dan
  * {@code catatAbsensi}.</p>
  */
 @Entity
@@ -49,6 +54,9 @@ public class Mentor extends User {
             inverseJoinColumns = @JoinColumn(name = "mapel_id")
     )
     private Set<Mapel> daftarMapel = new HashSet<>();
+
+    @OneToMany(mappedBy = "mentor", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Jadwal> daftarJadwal = new ArrayList<>();
 
     protected Mentor() {
     }
@@ -133,6 +141,26 @@ public class Mentor extends User {
         this.terverifikasi = false;
     }
 
+    /**
+     * Menambahkan slot jadwal baru (R3: profil harus lengkap; R8: tidak boleh
+     * bentrok dengan jadwal lain milik mentor ini pada tanggal yang sama).
+     */
+    public Jadwal tambahJadwal(LocalDate tanggal, LocalTime mulai, LocalTime selesai) {
+        if (!isProfilLengkap()) {
+            throw new AturanBisnisException(
+                    "Lengkapi tarif dan mata pelajaranmu dulu supaya kamu bisa menambah jadwal.");
+        }
+        Jadwal baru = new Jadwal(this, tanggal, mulai, selesai);
+        for (Jadwal ada : daftarJadwal) {
+            if (ada.isBentrok(baru)) {
+                throw new AturanBisnisException(
+                        "Jam ini bertabrakan dengan jadwal lain di tanggal yang sama.");
+            }
+        }
+        daftarJadwal.add(baru);
+        return baru;
+    }
+
     public String getBio() {
         return bio;
     }
@@ -147,5 +175,9 @@ public class Mentor extends User {
 
     public Set<Mapel> getDaftarMapel() {
         return Collections.unmodifiableSet(daftarMapel);
+    }
+
+    public List<Jadwal> getDaftarJadwal() {
+        return Collections.unmodifiableList(daftarJadwal);
     }
 }
