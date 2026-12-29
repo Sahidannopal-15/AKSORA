@@ -6,10 +6,19 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.aksora.admin.Admin;
 import com.aksora.booking.Booking;
+import com.aksora.common.enums.Jenjang;
 import com.aksora.common.enums.StatusAbsensi;
 import com.aksora.common.exception.AturanBisnisException;
+import com.aksora.jadwal.Jadwal;
+import com.aksora.mapel.Mapel;
+import com.aksora.mentor.Mentor;
+import com.aksora.user.Siswa;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -49,14 +58,15 @@ class AbsensiTest {
     }
 
     private static Booking bookingDummy() {
-        return new BookingBangunan();
-    }
-
-    /**
-     * Booking belum punya konstruktor domain penuh; subclass internal ini
-     * hanya sebagai data uji untuk Absensi.
-     */
-    // TODO Naufal: ganti dengan konstruktor domain Booking (T4.2) lalu hapus BookingBangunan.
-    private static final class BookingBangunan extends Booking {
+        Admin admin = new Admin("Admin", "admin@contoh.id", "hash");
+        Mentor mentor = new Mentor("Rina", "rina@contoh.id", "hash");
+        mentor.ubahProfil("Biaya les", new BigDecimal("100000"));
+        Mapel mapel = new Mapel("Matematika", Jenjang.SMA);
+        mentor.tambahMapel(mapel);
+        mentor.verifikasi(admin);
+        Siswa siswa = new Siswa("Budi", "budi@contoh.id", "hash", Jenjang.SMA, "SMA 11");
+        Jadwal jadwal = new Jadwal(mentor, LocalDate.of(2099, 1, 10),
+                LocalTime.of(14, 0), LocalTime.of(15, 30));
+        return new Booking(siswa, jadwal, mapel);
     }
 }
