@@ -7,12 +7,16 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.aksora.admin.Admin;
+import com.aksora.booking.Booking;
 import com.aksora.common.enums.Jenjang;
+import com.aksora.common.enums.StatusBooking;
+import com.aksora.common.enums.StatusJadwal;
 import com.aksora.common.exception.AturanBisnisException;
 import com.aksora.common.exception.DilarangException;
 import com.aksora.common.exception.TidakDitemukanException;
 import com.aksora.jadwal.Jadwal;
 import com.aksora.mapel.Mapel;
+import com.aksora.user.Siswa;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -212,5 +216,39 @@ class MentorTest {
         Jadwal bersentuhan = mentor.tambahJadwal(tanggalDepan, LocalTime.of(15, 30), LocalTime.of(16, 30));
         assertEquals(2, mentor.getDaftarJadwal().size());
         assertEquals(LocalTime.of(15, 30), bersentuhan.getJamMulai());
+    }
+
+    @Test
+    void konfirmasiDanTolakBookingHanyaBisaOlehMentorPemilikJadwal() {
+        LocalDate tanggalDepan = LocalDate.of(2099, 1, 15);
+        Admin admin = buatAdmin();
+        Mapel matematika = new Mapel("Matematika", Jenjang.SMA);
+
+        Mentor pemilik = buatMentorBaru();
+        pemilik.ubahProfil("Bio", new BigDecimal("85000"));
+        pemilik.tambahMapel(matematika);
+        pemilik.verifikasi(admin);
+
+        Mentor mentorLain = new Mentor("Dimas", "dimas@aksora.id", "hash");
+        Siswa siswa = new Siswa("Budi", "budi@aksora.id", "hash", Jenjang.SMA, "SMAN 1");
+
+        Jadwal jadwalSatu = pemilik.tambahJadwal(tanggalDepan, LocalTime.of(10, 0), LocalTime.of(11, 0));
+        Booking bookingSatu = new Booking(siswa, jadwalSatu, matematika);
+
+        assertThrows(DilarangException.class, () -> mentorLain.konfirmasiBooking(bookingSatu));
+        assertThrows(DilarangException.class, () -> pemilik.konfirmasiBooking(null));
+
+        pemilik.konfirmasiBooking(bookingSatu);
+        assertEquals(StatusBooking.DIKONFIRMASI, bookingSatu.getStatus());
+
+        Jadwal jadwalDua = pemilik.tambahJadwal(tanggalDepan, LocalTime.of(13, 0), LocalTime.of(14, 0));
+        Booking bookingDua = new Booking(siswa, jadwalDua, matematika);
+
+        assertThrows(DilarangException.class, () -> mentorLain.tolakBooking(bookingDua));
+        assertThrows(DilarangException.class, () -> pemilik.tolakBooking(null));
+
+        pemilik.tolakBooking(bookingDua);
+        assertEquals(StatusBooking.DITOLAK, bookingDua.getStatus());
+        assertEquals(StatusJadwal.TERSEDIA, jadwalDua.getStatus());
     }
 }
