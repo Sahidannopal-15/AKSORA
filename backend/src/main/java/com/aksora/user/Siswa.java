@@ -1,8 +1,13 @@
 package com.aksora.user;
 
+import com.aksora.booking.Booking;
 import com.aksora.common.enums.Jenjang;
 import com.aksora.common.enums.Role;
+import com.aksora.common.enums.StatusBooking;
 import com.aksora.common.exception.AturanBisnisException;
+import com.aksora.common.exception.DilarangException;
+import com.aksora.jadwal.Jadwal;
+import com.aksora.mapel.Mapel;
 import jakarta.persistence.*;
 import java.util.List;
 
@@ -36,6 +41,29 @@ public class Siswa extends User {
     public Jenjang getJenjang() { return jenjang; }
     public String getSekolah() { return sekolah; }
 
-    // TODO Raihan: buatBooking, batalkanBooking, bayarBooking, beriRating.
-    // Menunggu Jadwal, Booking, Pembayaran, dan Rating ada di main.
+    /** Memesan slot; ditolak bila bentrok dengan booking aktif siswa ini (R10). */
+    public Booking buatBooking(Jadwal jadwal, Mapel mapel, List<Booking> bookingAktif) {
+        if (jadwal == null) {
+            throw new AturanBisnisException("Jadwal wajib diisi.");
+        }
+        boolean bentrok = bookingAktif.stream()
+                .filter(x -> x.getStatus() == StatusBooking.MENUNGGU
+                        || x.getStatus() == StatusBooking.DIKONFIRMASI)
+                .anyMatch(x -> jadwal.isBentrok(x.getJadwal()));
+        if (bentrok) {
+            throw new AturanBisnisException("Jadwal bentrok dengan booking kamu yang lain.");
+        }
+        return new Booking(this, jadwal, mapel);
+    }
+
+    /** Membatalkan booking milik sendiri (R12). */
+    public void batalkanBooking(Booking booking) {
+        if (!booking.dimilikiOleh(this)) {
+            throw new DilarangException("Booking ini bukan milik kamu.");
+        }
+        booking.batalkan();
+    }
+
+    // TODO Raihan: bayarBooking menunggu Pembayaran dan Booking.bayar();
+    // beriRating menunggu Rating dan Booking.tambahRating().
 }
