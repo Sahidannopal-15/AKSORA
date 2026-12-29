@@ -6,6 +6,7 @@ import { Badge } from "../../components/ui/Badge.jsx";
 import { Button } from "../../components/ui/Button.jsx";
 import { EmptyState } from "../../components/ui/EmptyState.jsx";
 import { Skeleton } from "../../components/ui/Skeleton.jsx";
+import { JadwalMentor } from "../jadwal/JadwalMentor.jsx";
 import { useAsync } from "../../lib/useAsync.js";
 import { formatRating, formatRupiah } from "../../lib/format.js";
 
@@ -157,7 +158,7 @@ export function HalamanDetailMentor() {
         </ul>
       </section>
 
-      {/* TODO Izanaqi: PapanJadwal — komponen PapanJadwal (pilih slot jadwal) akan dipasang di sini. */}
+      <JadwalMentor mentorId={mentor.id} />
       {/* TODO Ilyas: daftar ulasan — komponen daftar ulasan akan dipasang di sini. */}
     </section>
   );
