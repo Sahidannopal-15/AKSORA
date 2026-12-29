@@ -11,8 +11,11 @@ import com.aksora.common.enums.Jenjang;
 import com.aksora.common.exception.AturanBisnisException;
 import com.aksora.common.exception.DilarangException;
 import com.aksora.common.exception.TidakDitemukanException;
+import com.aksora.jadwal.Jadwal;
 import com.aksora.mapel.Mapel;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import org.junit.jupiter.api.Test;
 
 /** Test domain Mentor (R3, R4, R22) tanpa Spring dan tanpa database. */
@@ -167,5 +170,47 @@ class MentorTest {
         Mapel kimia = new Mapel("Kimia", Jenjang.SMA);
 
         assertThrows(TidakDitemukanException.class, () -> mentor.hapusMapel(kimia));
+    }
+
+    @Test
+    void tambahJadwalDitolakJikaTarifBelumDiisiAtauBelumAdaMapel() {
+        LocalDate tanggalDepan = LocalDate.of(2099, 1, 15);
+        Mentor tanpaTarif = buatMentorBaru();
+        tanpaTarif.tambahMapel(new Mapel("Matematika", Jenjang.SMA));
+
+        AturanBisnisException errTarif = assertThrows(AturanBisnisException.class,
+                () -> tanpaTarif.tambahJadwal(tanggalDepan, LocalTime.of(14, 0), LocalTime.of(15, 30)));
+        assertEquals(
+                "Lengkapi tarif dan mata pelajaranmu dulu supaya kamu bisa menambah jadwal.",
+                errTarif.getMessage());
+
+        Mentor tanpaMapel = buatMentorBaru();
+        tanpaMapel.ubahProfil("Bio", new BigDecimal("85000"));
+
+        AturanBisnisException errMapel = assertThrows(AturanBisnisException.class,
+                () -> tanpaMapel.tambahJadwal(tanggalDepan, LocalTime.of(14, 0), LocalTime.of(15, 30)));
+        assertEquals(
+                "Lengkapi tarif dan mata pelajaranmu dulu supaya kamu bisa menambah jadwal.",
+                errMapel.getMessage());
+    }
+
+    @Test
+    void tambahJadwalBerhasilDanMenolakSlotYangBentrok() {
+        LocalDate tanggalDepan = LocalDate.of(2099, 1, 15);
+        Mentor mentor = buatMentorBaru();
+        mentor.ubahProfil("Bio", new BigDecimal("85000"));
+        mentor.tambahMapel(new Mapel("Matematika", Jenjang.SMA));
+
+        Jadwal pertama = mentor.tambahJadwal(tanggalDepan, LocalTime.of(14, 0), LocalTime.of(15, 30));
+        assertEquals(1, mentor.getDaftarJadwal().size());
+        assertEquals(mentor, pertama.getMentor());
+
+        AturanBisnisException bentrok = assertThrows(AturanBisnisException.class,
+                () -> mentor.tambahJadwal(tanggalDepan, LocalTime.of(15, 0), LocalTime.of(16, 0)));
+        assertEquals("Jam ini bertabrakan dengan jadwal lain di tanggal yang sama.", bentrok.getMessage());
+
+        Jadwal bersentuhan = mentor.tambahJadwal(tanggalDepan, LocalTime.of(15, 30), LocalTime.of(16, 30));
+        assertEquals(2, mentor.getDaftarJadwal().size());
+        assertEquals(LocalTime.of(15, 30), bersentuhan.getJamMulai());
     }
 }
