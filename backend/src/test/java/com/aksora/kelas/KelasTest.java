@@ -1,3 +1,4 @@
+
 package com.aksora.kelas;
 
 import com.aksora.common.enums.Jenjang;
@@ -20,23 +21,80 @@ class KelasTest {
     void menambahDanMengeluarkanSiswa() {
         Kelas kelas = new Kelas("Matematika A", Jenjang.SMA, mentor);
         Siswa ani = siswa(Jenjang.SMA);
+
         kelas.tambahSiswa(ani);
+
         assertEquals(1, kelas.getDaftarSiswa().size());
+
         kelas.keluarkanSiswa(ani);
+
         assertTrue(kelas.getDaftarSiswa().isEmpty());
     }
 
     @Test
     void menolakJenjangBerbeda() {
         Kelas kelas = new Kelas("Matematika A", Jenjang.SMA, mentor);
-        assertThrows(AturanBisnisException.class, () -> kelas.tambahSiswa(siswa(Jenjang.SMP)));
+
+        assertThrows(
+                AturanBisnisException.class,
+                () -> kelas.tambahSiswa(siswa(Jenjang.SMP))
+        );
     }
 
     @Test
     void menolakSiswaGanda() {
         Kelas kelas = new Kelas("Matematika A", Jenjang.UMUM, mentor);
         Siswa ani = siswa(Jenjang.SD);
+
         kelas.tambahSiswa(ani);
-        assertThrows(AturanBisnisException.class, () -> kelas.tambahSiswa(ani));
+
+        assertThrows(
+                AturanBisnisException.class,
+                () -> kelas.tambahSiswa(ani)
+        );
+    }
+
+    @Test
+    void menolakNamaKelasKosong() {
+        assertThrows(
+                AturanBisnisException.class,
+                () -> new Kelas(" ", Jenjang.SMA, mentor)
+        );
+    }
+
+    @Test
+    void menolakNamaKelasLebihDari120Karakter() {
+        String nama = "A".repeat(121);
+
+        assertThrows(
+                AturanBisnisException.class,
+                () -> new Kelas(nama, Jenjang.SMA, mentor)
+        );
+    }
+
+    @Test
+    void menolakJenjangKosong() {
+        assertThrows(
+                AturanBisnisException.class,
+                () -> new Kelas("Matematika", null, mentor)
+        );
+    }
+
+    @Test
+    void menolakMentorKosong() {
+        assertThrows(
+                AturanBisnisException.class,
+                () -> new Kelas("Matematika", Jenjang.SMA, null)
+        );
+    }
+
+    @Test
+    void menolakMengeluarkanSiswaYangTidakTerdaftar() {
+        Kelas kelas = new Kelas("Matematika", Jenjang.SMA, mentor);
+
+        assertThrows(
+                AturanBisnisException.class,
+                () -> kelas.keluarkanSiswa(siswa(Jenjang.SMA))
+        );
     }
 }

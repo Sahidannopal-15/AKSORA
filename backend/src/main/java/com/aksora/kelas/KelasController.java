@@ -1,6 +1,8 @@
+
 package com.aksora.kelas;
 
 import com.aksora.kelas.dto.KelasDto;
+import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -18,29 +20,41 @@ public class KelasController {
         this.service = service;
     }
 
+    @Operation(summary = "Melihat daftar kelas milik mentor")
     @GetMapping("/mentor/kelas")
     public List<KelasDto.UntukMentor> kelasMentor(Principal principal) {
         return service.kelasMentor(idDari(principal));
     }
 
+    @Operation(summary = "Membuat kelas baru")
     @PostMapping("/mentor/kelas")
     @ResponseStatus(HttpStatus.CREATED)
-    public KelasDto.UntukMentor buat(Principal principal, @Valid @RequestBody KelasDto.Buat request) {
+    public KelasDto.UntukMentor buat(
+            Principal principal,
+            @Valid @RequestBody KelasDto.Buat request) {
         return service.buat(idDari(principal), request);
     }
 
+    @Operation(summary = "Menambahkan siswa ke dalam kelas")
     @PostMapping("/mentor/kelas/{id}/siswa")
-    public KelasDto.UntukMentor tambahSiswa(Principal principal, @PathVariable Long id,
-                                            @Valid @RequestBody KelasDto.TambahSiswa request) {
+    public KelasDto.UntukMentor tambahSiswa(
+            Principal principal,
+            @PathVariable Long id,
+            @Valid @RequestBody KelasDto.TambahSiswa request) {
         return service.tambahSiswa(idDari(principal), id, request.email());
     }
 
+    @Operation(summary = "Mengeluarkan siswa dari kelas")
     @DeleteMapping("/mentor/kelas/{id}/siswa/{siswaId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void keluarkanSiswa(Principal principal, @PathVariable Long id, @PathVariable Long siswaId) {
+    public void keluarkanSiswa(
+            Principal principal,
+            @PathVariable Long id,
+            @PathVariable Long siswaId) {
         service.keluarkanSiswa(idDari(principal), id, siswaId);
     }
 
+    @Operation(summary = "Melihat daftar kelas yang diikuti siswa")
     @GetMapping("/siswa/kelas")
     public List<KelasDto.UntukSiswa> kelasSiswa(Principal principal) {
         return service.kelasSiswa(idDari(principal));
