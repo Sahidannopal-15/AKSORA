@@ -1,10 +1,11 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { ProtectedRoute } from "./auth/ProtectedRoute.jsx";
 import { AppShell } from "./layouts/AppShell.jsx";
-import { AccountPlaceholder } from "./pages/AccountPlaceholder.jsx";
 import { Landing } from "./pages/Landing.jsx";
+import { HalamanMasuk } from "./features/auth/HalamanMasuk.jsx";
+import { HalamanDaftar } from "./features/auth/HalamanDaftar.jsx";
+import { HalamanAkun } from "./features/auth/HalamanAkun.jsx";
 import { PlaceholderPage } from "./pages/PlaceholderPage.jsx";
-import { PublicPlaceholder } from "./pages/PublicPlaceholder.jsx";
 import { HalamanCariMentor } from "./features/pencarian/HalamanCariMentor.jsx";
 import { HalamanDetailMentor } from "./features/pencarian/HalamanDetailMentor.jsx";
 import { HalamanBookingSaya } from "./features/booking/HalamanBookingSaya.jsx";
@@ -19,8 +20,8 @@ export default function App() {
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
-      <Route path="/masuk" element={<PublicPlaceholder />} />
-      <Route path="/daftar" element={<PublicPlaceholder daftar />} />
+      <Route path="/masuk" element={<HalamanMasuk />} />
+      <Route path="/daftar" element={<HalamanDaftar />} />
 
       <Route
         element={
@@ -29,7 +30,7 @@ export default function App() {
           </ProtectedRoute>
         }
       >
-        <Route path="/akun" element={<AccountPlaceholder />} />
+        <Route path="/akun" element={<HalamanAkun />} />
       </Route>
 
       <Route
