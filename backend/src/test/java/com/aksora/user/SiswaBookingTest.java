@@ -10,6 +10,7 @@ import com.aksora.common.exception.AturanBisnisException;
 import com.aksora.common.exception.DilarangException;
 import com.aksora.jadwal.Jadwal;
 import com.aksora.mapel.Mapel;
+import com.aksora.pembayaran.MetodePembayaran;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -45,5 +46,25 @@ class SiswaBookingTest {
         siswa.batalkanBooking(booking);
 
         verify(booking).batalkan();
+    }
+
+    @Test
+    void membayarBookingOrangLainDitolak() {
+        Booking booking = mock(Booking.class);
+        MetodePembayaran metode = mock(MetodePembayaran.class);
+
+        assertThrows(DilarangException.class, () -> siswa.bayarBooking(booking, metode));
+        verify(booking, never()).bayar(metode);
+    }
+
+    @Test
+    void membayarBookingSendiriDiteruskan() {
+        Booking booking = mock(Booking.class);
+        MetodePembayaran metode = mock(MetodePembayaran.class);
+        when(booking.dimilikiOleh(siswa)).thenReturn(true);
+
+        siswa.bayarBooking(booking, metode);
+
+        verify(booking).bayar(metode);
     }
 }
