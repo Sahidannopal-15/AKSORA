@@ -1,8 +1,10 @@
 package com.aksora.mentor;
 
+import com.aksora.absensi.Absensi;
 import com.aksora.admin.Admin;
 import com.aksora.booking.Booking;
 import com.aksora.common.enums.Role;
+import com.aksora.common.enums.StatusAbsensi;
 import com.aksora.common.exception.AturanBisnisException;
 import com.aksora.common.exception.DilarangException;
 import com.aksora.common.exception.TidakDitemukanException;
@@ -29,10 +31,8 @@ import java.util.Set;
 
 /**
  * Entitas domain Mentor (F2): menyimpan bio, tarif per jam, status verifikasi,
- * himpunan mata pelajaran yang diajarkan, serta komposisi daftar jadwal.
- *
- * <p>TODO setelah {@code Booking.tambahAbsensi} (Naufal) tersedia di
- * {@code main}: tambahkan {@code catatAbsensi}.</p>
+ * himpunan mata pelajaran yang diajarkan, komposisi daftar jadwal, serta pintu
+ * masuk aksi mentor pada booking (konfirmasi, tolak, dan catat absensi).
  */
 @Entity
 @DiscriminatorValue("MENTOR")
@@ -171,6 +171,12 @@ public class Mentor extends User {
     public void tolakBooking(Booking booking) {
         pastikanPemilikBooking(booking);
         booking.tolak();
+    }
+
+    /** Mencatat absensi untuk booking lunas milik jadwal mentor ini (R19). */
+    public Absensi catatAbsensi(Booking booking, StatusAbsensi status, String catatan) {
+        pastikanPemilikBooking(booking);
+        return booking.tambahAbsensi(status, catatan);
     }
 
     private void pastikanPemilikBooking(Booking booking) {
