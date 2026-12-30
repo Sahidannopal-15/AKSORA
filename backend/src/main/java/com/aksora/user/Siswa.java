@@ -10,6 +10,7 @@ import com.aksora.jadwal.Jadwal;
 import com.aksora.mapel.Mapel;
 import com.aksora.pembayaran.MetodePembayaran;
 import com.aksora.pembayaran.Pembayaran;
+import com.aksora.rating.Rating;
 import jakarta.persistence.*;
 import java.util.List;
 
@@ -74,5 +75,11 @@ public class Siswa extends User {
         return booking.bayar(metode);
     }
 
-    // TODO Raihan: beriRating menunggu Rating dan Booking.tambahRating().
+    /** Memberi rating dan ulasan untuk booking milik sendiri yang selesai dan hadir (R20). */
+    public Rating beriRating(Booking booking, int skor, String ulasan) {
+        if (booking == null || !booking.dimilikiOleh(this)) {
+            throw new DilarangException("Booking ini bukan milik kamu.");
+        }
+        return booking.tambahRating(skor, ulasan);
+    }
 }

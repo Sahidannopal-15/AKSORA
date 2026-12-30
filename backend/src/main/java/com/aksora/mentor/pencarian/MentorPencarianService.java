@@ -10,6 +10,8 @@ import com.aksora.mentor.Mentor;
 import com.aksora.mentor.pencarian.dto.MapelRingkasanResponse;
 import com.aksora.mentor.pencarian.dto.MentorDetailResponse;
 import com.aksora.mentor.pencarian.dto.MentorRingkasanResponse;
+import com.aksora.rating.RatingRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,9 +28,18 @@ import org.springframework.transaction.annotation.Transactional;
 public class MentorPencarianService {
 
     private final MentorPencarianRepository repository;
+    private final RatingRepository ratingRepository;
 
     public MentorPencarianService(MentorPencarianRepository repository) {
+        this(repository, null);
+    }
+
+    @Autowired
+    public MentorPencarianService(
+            MentorPencarianRepository repository,
+            RatingRepository ratingRepository) {
         this.repository = repository;
+        this.ratingRepository = ratingRepository;
     }
 
     /** Mencari mentor terverifikasi dan aktif sesuai filter mapel dan/atau jenjang (R5, R6). */
@@ -36,7 +47,7 @@ public class MentorPencarianService {
         return repository.findMentorTerverifikasiDanAktif().stream()
                 .filter(mentor -> mentor.isTerverifikasi() && mentor.isAktif())
                 .filter(mentor -> cocokFilter(mentor, mapelId, jenjang))
-                .map(MentorPencarianService::keRingkasan)
+                .map(this::keRingkasan)
                 .toList();
     }
 
@@ -62,27 +73,45 @@ public class MentorPencarianService {
         return cocokId && cocokJenjang;
     }
 
-    private static MentorRingkasanResponse keRingkasan(Mentor mentor) {
+    private MentorRingkasanResponse keRingkasan(Mentor mentor) {
+        Double rataRata = ambilRataRata(mentor.getId());
+        int jumlah = ambilJumlahRating(mentor.getId());
         return new MentorRingkasanResponse(
                 mentor.getId(),
                 mentor.getNama(),
                 mentor.getTarifPerJam(),
                 mentor.isTerverifikasi(),
-                null,
-                0,
+                rataRata,
+                jumlah,
                 petakanMapel(mentor));
     }
 
-    private static MentorDetailResponse keDetail(Mentor mentor) {
+    private MentorDetailResponse keDetail(Mentor mentor) {
+        Double rataRata = ambilRataRata(mentor.getId());
+        int jumlah = ambilJumlahRating(mentor.getId());
         return new MentorDetailResponse(
                 mentor.getId(),
                 mentor.getNama(),
                 mentor.getBio(),
                 mentor.getTarifPerJam(),
                 mentor.isTerverifikasi(),
-                null,
-                0,
+                rataRata,
+                jumlah,
                 petakanMapel(mentor));
+    }
+
+    private Double ambilRataRata(Long mentorId) {
+        if (ratingRepository == null || mentorId == null) {
+            return null;
+        }
+        return ratingRepository.rataRataByMentorId(mentorId);
+    }
+
+    private int ambilJumlahRating(Long mentorId) {
+        if (ratingRepository == null || mentorId == null) {
+            return 0;
+        }
+        return Math.toIntExact(ratingRepository.hitungByMentorId(mentorId));
     }
 
     private static List<MapelRingkasanResponse> petakanMapel(Mentor mentor) {

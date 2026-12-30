@@ -12,6 +12,11 @@ import { HalamanDetailMentor } from "./features/pencarian/HalamanDetailMentor.js
 import { HalamanBookingSaya } from "./features/booking/HalamanBookingSaya.jsx";
 import { HalamanPermintaan } from "./features/booking/HalamanPermintaan.jsx";
 import { HalamanProfilMentor } from "./features/mentor/HalamanProfilMentor.jsx";
+import { HalamanBeriUlasan } from "./features/rating/HalamanBeriUlasan.jsx";
+import { HalamanVerifikasiMentor } from "./features/admin/HalamanVerifikasiMentor.jsx";
+import { HalamanPengguna } from "./features/admin/HalamanPengguna.jsx";
+import { HalamanMapelAdmin } from "./features/admin/HalamanMapelAdmin.jsx";
+import { HalamanLaporan } from "./features/admin/HalamanLaporan.jsx";
 
 function placeholderRoute(title, description) {
   return <PlaceholderPage title={title} description={description} />;
@@ -49,6 +54,10 @@ export default function App() {
         />
         <Route path="/siswa/booking" element={<HalamanBookingSaya />} />
         <Route
+          path="/siswa/booking/:id/ulasan"
+          element={<HalamanBeriUlasan />}
+        />
+        <Route
           path="/siswa/*"
           element={placeholderRoute(
             "Halaman dalam pengembangan",
@@ -85,13 +94,10 @@ export default function App() {
         }
       >
         <Route path="/admin" element={<Navigate to="/admin/mentor" replace />} />
-        <Route
-          path="/admin/mentor"
-          element={placeholderRoute(
-            "Verifikasi mentor",
-            "Verifikasi dan pencabutan verifikasi mentor akan dibangun pada F9.",
-          )}
-        />
+        <Route path="/admin/mentor" element={<HalamanVerifikasiMentor />} />
+        <Route path="/admin/pengguna" element={<HalamanPengguna />} />
+        <Route path="/admin/mapel" element={<HalamanMapelAdmin />} />
+        <Route path="/admin/laporan" element={<HalamanLaporan />} />
         <Route
           path="/admin/*"
           element={placeholderRoute(

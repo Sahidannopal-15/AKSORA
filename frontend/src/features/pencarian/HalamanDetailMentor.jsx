@@ -11,6 +11,7 @@ import { ErrorSummary } from "../../components/ui/ErrorSummary.jsx";
 import { Field } from "../../components/ui/Field.jsx";
 import { Skeleton } from "../../components/ui/Skeleton.jsx";
 import { JadwalMentor } from "../jadwal/JadwalMentor.jsx";
+import { DaftarUlasan } from "../rating/DaftarUlasan.jsx";
 import { useAsync } from "../../lib/useAsync.js";
 import {
   formatDurasi,
@@ -271,7 +272,7 @@ export function HalamanDetailMentor() {
         </form>
       )}
 
-      {/* TODO Ilyas: daftar ulasan — komponen daftar ulasan akan dipasang di sini. */}
+      <DaftarUlasan mentorId={mentor.id} />
     </section>
   );
 }
