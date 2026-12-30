@@ -18,6 +18,8 @@ import com.aksora.common.exception.AturanBisnisException;
 import com.aksora.jadwal.Jadwal;
 import com.aksora.mapel.Mapel;
 import com.aksora.mentor.Mentor;
+import com.aksora.pembayaran.Pembayaran;
+import com.aksora.pembayaran.Qris;
 import com.aksora.user.Siswa;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -244,7 +246,24 @@ class BookingTest {
     }
 
     @Test
-    void isLunasMasihFalseSebelumPembayaran() {
+    void isLunasBenarSaatPembayaranLunasDanBatalDitolak() {
+        Mentor mentor = mentorTerverifikasi();
+        Jadwal jadwal = slot(mentor, HARI_DEPAN);
+        Booking booking = new Booking(siswa, jadwal, matematika);
+        booking.konfirmasi();
+        Pembayaran pembayaran = new Pembayaran(booking, booking.hitungBiaya());
+        pembayaran.proses(new Qris());
+        ReflectionTestUtils.setField(booking, "pembayaran", pembayaran);
+
+        assertThat(booking.isLunas()).isTrue();
+        assertThatThrownBy(booking::batalkan)
+                .isInstanceOf(AturanBisnisException.class)
+                .hasMessageContaining("dibayar");
+        assertThat(booking.getStatus()).isEqualTo(StatusBooking.DIKONFIRMASI);
+    }
+
+    @Test
+    void isLunasFalseSaatBelumAdaPembayaran() {
         Mentor mentor = mentorTerverifikasi();
         Jadwal jadwal = slot(mentor, HARI_DEPAN);
         Booking booking = new Booking(siswa, jadwal, matematika);
