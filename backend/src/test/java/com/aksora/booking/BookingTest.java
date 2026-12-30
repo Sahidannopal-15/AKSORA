@@ -10,8 +10,10 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
 
+import com.aksora.absensi.Absensi;
 import com.aksora.admin.Admin;
 import com.aksora.common.enums.Jenjang;
+import com.aksora.common.enums.StatusAbsensi;
 import com.aksora.common.enums.StatusBooking;
 import com.aksora.common.enums.StatusJadwal;
 import com.aksora.common.exception.AturanBisnisException;
@@ -269,5 +271,68 @@ class BookingTest {
         Booking booking = new Booking(siswa, jadwal, matematika);
 
         assertThat(booking.isLunas()).isFalse();
+    }
+
+    private Booking bookingLunas() {
+        Mentor mentor = mentorTerverifikasi();
+        Jadwal jadwal = slot(mentor, HARI_DEPAN);
+        Booking booking = new Booking(siswa, jadwal, matematika);
+        booking.konfirmasi();
+        Pembayaran pembayaran = new Pembayaran(booking, booking.hitungBiaya());
+        pembayaran.proses(new Qris());
+        ReflectionTestUtils.setField(booking, "pembayaran", pembayaran);
+        return booking;
+    }
+
+    @Test
+    void tambahAbsensiMenjadiSelesaiDanMenyimpanCatatan() {
+        Booking booking = bookingLunas();
+
+        Absensi absensi = booking.tambahAbsensi(StatusAbsensi.HADIR, "Tepat waktu");
+
+        assertThat(booking.getStatus()).isEqualTo(StatusBooking.SELESAI);
+        assertThat(booking.getAbsensi()).isSameAs(absensi);
+        assertThat(absensi.getStatus()).isEqualTo(StatusAbsensi.HADIR);
+        assertThat(absensi.getCatatan()).isEqualTo("Tepat waktu");
+        assertThat(absensi.getBooking()).isSameAs(booking);
+    }
+
+    @Test
+    void tambahAbsensiMenolakSaatBelumLunas() {
+        Mentor mentor = mentorTerverifikasi();
+        Jadwal jadwal = slot(mentor, HARI_DEPAN);
+        Booking booking = new Booking(siswa, jadwal, matematika);
+        booking.konfirmasi();
+
+        assertThatThrownBy(() -> booking.tambahAbsensi(StatusAbsensi.HADIR, null))
+                .isInstanceOf(AturanBisnisException.class)
+                .hasMessageContaining("lunas");
+        assertThat(booking.getStatus()).isEqualTo(StatusBooking.DIKONFIRMASI);
+        assertThat(booking.getAbsensi()).isNull();
+    }
+
+    @Test
+    void tambahAbsensiMenolakSaatBelumDikonfirmasi() {
+        Mentor mentor = mentorTerverifikasi();
+        Jadwal jadwal = slot(mentor, HARI_DEPAN);
+        Booking booking = new Booking(siswa, jadwal, matematika);
+
+        assertThatThrownBy(() -> booking.tambahAbsensi(StatusAbsensi.HADIR, null))
+                .isInstanceOf(AturanBisnisException.class)
+                .hasMessageContaining("dikonfirmasi");
+        assertThat(booking.getStatus()).isEqualTo(StatusBooking.MENUNGGU);
+        assertThat(booking.getAbsensi()).isNull();
+    }
+
+    @Test
+    void tambahAbsensiMenolakDuaKali() {
+        Booking booking = bookingLunas();
+        booking.tambahAbsensi(StatusAbsensi.IZIN, "Izin");
+
+        assertThatThrownBy(() -> booking.tambahAbsensi(StatusAbsensi.TIDAK_HADIR, "Ulang"))
+                .isInstanceOf(AturanBisnisException.class)
+                .hasMessageContaining("sudah pernah");
+        assertThat(booking.getAbsensi().getStatus()).isEqualTo(StatusAbsensi.IZIN);
+        assertThat(booking.getStatus()).isEqualTo(StatusBooking.SELESAI);
     }
 }
