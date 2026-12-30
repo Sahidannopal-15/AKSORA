@@ -1,6 +1,7 @@
 package com.aksora.mentor;
 
 import com.aksora.admin.Admin;
+import com.aksora.booking.Booking;
 import com.aksora.common.enums.Role;
 import com.aksora.common.exception.AturanBisnisException;
 import com.aksora.common.exception.DilarangException;
@@ -30,9 +31,8 @@ import java.util.Set;
  * Entitas domain Mentor (F2): menyimpan bio, tarif per jam, status verifikasi,
  * himpunan mata pelajaran yang diajarkan, serta komposisi daftar jadwal.
  *
- * <p>TODO setelah {@code Booking} penuh (Naufal) merge ke {@code main}:
- * tambahkan {@code konfirmasiBooking}, {@code tolakBooking}, dan
- * {@code catatAbsensi}.</p>
+ * <p>TODO setelah {@code Booking.tambahAbsensi} (Naufal) tersedia di
+ * {@code main}: tambahkan {@code catatAbsensi}.</p>
  */
 @Entity
 @DiscriminatorValue("MENTOR")
@@ -159,6 +159,29 @@ public class Mentor extends User {
         }
         daftarJadwal.add(baru);
         return baru;
+    }
+
+    /** Mengonfirmasi booking milik jadwal mentor ini (R11). */
+    public void konfirmasiBooking(Booking booking) {
+        pastikanPemilikBooking(booking);
+        booking.konfirmasi();
+    }
+
+    /** Menolak booking milik jadwal mentor ini dan membebaskan jadwalnya (R11). */
+    public void tolakBooking(Booking booking) {
+        pastikanPemilikBooking(booking);
+        booking.tolak();
+    }
+
+    private void pastikanPemilikBooking(Booking booking) {
+        if (booking == null || booking.getJadwal() == null || booking.getJadwal().getMentor() == null) {
+            throw new DilarangException("Booking ini bukan milik jadwalmu.");
+        }
+        Mentor pemilik = booking.getJadwal().getMentor();
+        boolean sama = pemilik == this || (getId() != null && getId().equals(pemilik.getId()));
+        if (!sama) {
+            throw new DilarangException("Booking ini bukan milik jadwalmu.");
+        }
     }
 
     public String getBio() {
