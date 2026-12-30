@@ -9,8 +9,12 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 
+import com.aksora.common.enums.Jenjang;
 import com.aksora.common.enums.Role;
+import com.aksora.user.Siswa;
+import com.aksora.user.User;
 import org.junit.jupiter.api.Test;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /** Test unit JwtService tanpa Spring dan tanpa database. */
 class JwtServiceTest {
@@ -79,5 +83,33 @@ class JwtServiceTest {
 
         assertTrue(error.getMessage().contains("32"));
         assertTrue(error.getMessage().contains("JWT_SECRET"));
+    }
+
+    @Test
+    void buatTokenDariUserMembacaIdDanRole() {
+        JwtService service = new JwtService(SECRET, 60, jam);
+        User siswa = new Siswa("Budi", "budi@aksora.test", "hash", Jenjang.SMA, "SMA 1");
+        ReflectionTestUtils.setField(siswa, "id", 42L);
+
+        String token = service.buatToken(siswa);
+
+        TokenKlaim klaim = service.bacaKlaim(token);
+        assertEquals("42", klaim.subject());
+        assertEquals(Role.SISWA, klaim.role());
+    }
+
+    @Test
+    void buatTokenDariUserTanpaIdDitolak() {
+        JwtService service = new JwtService(SECRET, 60, jam);
+        User siswa = new Siswa("Budi", "budi@aksora.test", "hash", Jenjang.SMA, "SMA 1");
+
+        assertThrows(IllegalArgumentException.class, () -> service.buatToken(siswa));
+    }
+
+    @Test
+    void buatTokenDariUserNullDitolak() {
+        JwtService service = new JwtService(SECRET, 60, jam);
+
+        assertThrows(IllegalArgumentException.class, () -> service.buatToken(null));
     }
 }

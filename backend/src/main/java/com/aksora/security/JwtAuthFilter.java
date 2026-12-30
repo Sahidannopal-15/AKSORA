@@ -3,6 +3,8 @@ package com.aksora.security;
 import java.io.IOException;
 import java.util.List;
 
+import com.aksora.user.User;
+import com.aksora.user.UserRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -35,10 +37,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     private static final String[] PATH_LOGIN_DAN_REGISTER = {"/api/auth/login", "/api/auth/register"};
 
     private final JwtService jwtService;
+    private final UserRepository userRepository;
     private final ProblemDetailWriter writer;
 
-    public JwtAuthFilter(JwtService jwtService, ProblemDetailWriter writer) {
+    public JwtAuthFilter(JwtService jwtService, UserRepository userRepository, ProblemDetailWriter writer) {
         this.jwtService = jwtService;
+        this.userRepository = userRepository;
         this.writer = writer;
     }
 
@@ -58,8 +62,14 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         }
         try {
             TokenKlaim klaim = jwtService.bacaKlaim(token);
+            Long userId = parseUserId(klaim.subject());
+            User user = userRepository.findById(userId)
+                    .orElseThrow(() -> new JwtTokenInvalidException("Akun tidak ditemukan."));
+            if (!user.isAktif()) {
+                throw new JwtTokenInvalidException("Akun kamu dinonaktifkan.");
+            }
             var authentication = new UsernamePasswordAuthenticationToken(
-                    klaim.subject(), null, List.of(new SimpleGrantedAuthority("ROLE_" + klaim.role().name())));
+                    klaim.subject(), null, List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name())));
             authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
             SecurityContextHolder.getContext().setAuthentication(authentication);
             chain.doFilter(request, response);
@@ -70,6 +80,14 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                 return;
             }
             writer.tulis(response, masalah401(ex.getMessage()));
+        }
+    }
+
+    private static Long parseUserId(String subject) {
+        try {
+            return Long.valueOf(subject);
+        } catch (NumberFormatException ex) {
+            throw new JwtTokenInvalidException("Token tidak memuat id user yang valid.", ex);
         }
     }
 
