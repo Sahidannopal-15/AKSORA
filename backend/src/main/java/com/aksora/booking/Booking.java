@@ -2,6 +2,7 @@ package com.aksora.booking;
 
 import com.aksora.absensi.Absensi;
 import com.aksora.common.exception.AturanBisnisException;
+import com.aksora.common.enums.StatusAbsensi;
 import com.aksora.common.enums.StatusBooking;
 import com.aksora.jadwal.Jadwal;
 import com.aksora.mapel.Mapel;
@@ -38,9 +39,9 @@ import java.time.ZoneId;
  * siswa, jadwal, mapel, serta absensi.
  *
  * <p>Aturan pembuatan R10 ada di konstruktor; aturan transisi R11-R12 ada
- * di {@code konfirmasi()}, {@code tolak()}, dan {@code batalkan()}.
- * {@code bayar()}, {@code tambahAbsensi()}, dan {@code tambahRating()}
- * masih menunggu entity {@code Pembayaran} dan {@code Rating}.</p>
+ * di {@code konfirmasi()}, {@code tolak()}, dan {@code batalkan()}. Aturan
+ * R15 dan R19 ada di {@code bayar()} dan {@code tambahAbsensi()}; R20 ada
+ * di {@code tambahRating()}.</p>
  */
 @Entity
 @Table(name = "booking")
@@ -287,6 +288,39 @@ public class Booking {
         Pembayaran baru = new Pembayaran(this, hitungBiaya());
         baru.proses(metode);
         pembayaran = baru;
+        return baru;
+    }
+
+    /**
+     * Menambahkan catatan absensi untuk booking DIKONFIRMASI yang sudah lunas
+     * dan belum pernah diabsen, lalu mengubah statusnya menjadi SELESAI (R19).
+     *
+     * <p>Pemeriksaan siapa yang memanggil (mentor pemilik jadwal) ada di
+     * method pintu masuk {@code Mentor.catatAbsensi}; method ini hanya
+     * menjaga syarat status dan isi catatan.</p>
+     *
+     * @param status kondisi kehadiran, wajib tidak null
+     * @param catatan catatan bebas, boleh null
+     * @return absensi yang baru dibuat
+     * @throws AturanBisnisException bila booking bukan DIKONFIRMASI, belum
+     *         lunas, atau sudah memiliki absensi
+     */
+    public Absensi tambahAbsensi(StatusAbsensi status, String catatan) {
+        if (this.absensi != null) {
+            throw new AturanBisnisException(
+                    "Absensi untuk sesi ini sudah pernah dicatat.");
+        }
+        if (this.status != StatusBooking.DIKONFIRMASI) {
+            throw new AturanBisnisException(
+                    "Absensi hanya bisa dicatat untuk booking yang sudah dikonfirmasi.");
+        }
+        if (!isLunas()) {
+            throw new AturanBisnisException(
+                    "Booking ini belum lunas, jadi absensi belum bisa dicatat.");
+        }
+        Absensi baru = new Absensi(this, status, catatan);
+        this.absensi = baru;
+        this.status = StatusBooking.SELESAI;
         return baru;
     }
 
