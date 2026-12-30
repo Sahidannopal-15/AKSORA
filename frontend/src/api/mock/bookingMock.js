@@ -305,3 +305,29 @@ export function catatAbsensiMock(id, { status, catatan }) {
 
   return structuredClone(booking);
 }
+
+export function buatBookingMock({ jadwalId, mapelId }) {
+  if (!jadwalId || !mapelId) {
+    throw new ApiError(422, "Aturan bisnis", "Jadwal dan mata pelajaran wajib dipilih.");
+  }
+
+  const bookingBaru = {
+    id: Math.max(...daftarBookingMock.map((item) => item.id), 300) + 1,
+    status: "MENUNGGU",
+    mapel: { id: Number(mapelId), nama: "Mata pelajaran", jenjang: "UMUM" },
+    mentor: { id: 1, nama: "Mentor" },
+    siswa: { id: ID_SISWA, nama: "Muhammad Naufal Sahidan" },
+    jadwal: {
+      id: Number(jadwalId),
+      tanggal: "2026-12-20",
+      jamMulai: "14:00",
+      jamSelesai: "15:00",
+    },
+    tarif: 90000,
+    pembayaran: null,
+    absensi: null,
+  };
+
+  daftarBookingMock.unshift(bookingBaru);
+  return structuredClone(bookingBaru);
+}

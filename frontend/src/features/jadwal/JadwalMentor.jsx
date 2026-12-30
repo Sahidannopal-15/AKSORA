@@ -6,9 +6,14 @@ import { useAsync } from "../../lib/useAsync.js";
 import { PapanJadwal } from "./PapanJadwal.jsx";
 
 /** Bagian "Pilih jadwal" di detail mentor. */
-export function JadwalMentor({ mentorId }) {
+export function JadwalMentor({ mentorId, onPilihSlot }) {
   const { data: slots, error, loading, reload } = useAsync(() => jadwalTersedia(mentorId), [mentorId]);
   const [terpilih, setTerpilih] = useState(null);
+
+  function pilihSlot(slot) {
+    setTerpilih(slot);
+    onPilihSlot?.(slot);
+  }
 
   return (
     <section aria-labelledby="pilih-jadwal" className="mt-8">
@@ -28,8 +33,7 @@ export function JadwalMentor({ mentorId }) {
         <p className="text-sm text-grafit-pudar">Mentor ini belum punya slot yang tersedia.</p>
       ) : (
         <>
-          <PapanJadwal slots={slots} terpilihId={terpilih?.id} onPilih={setTerpilih} />
-          {/* TODO Naufal: tombol "Pesan sesi" memakai slot `terpilih` (T4.8). */}
+          <PapanJadwal slots={slots} terpilihId={terpilih?.id} onPilih={pilihSlot} />
         </>
       )}
     </section>

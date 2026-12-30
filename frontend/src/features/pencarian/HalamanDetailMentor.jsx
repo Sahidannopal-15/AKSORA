@@ -1,14 +1,32 @@
-import { Link, useParams } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, TriangleAlert } from "lucide-react";
 
+import { buatBooking } from "../../api/booking.js";
 import { ambilMentor } from "../../api/pencarian.js";
 import { Badge } from "../../components/ui/Badge.jsx";
 import { Button } from "../../components/ui/Button.jsx";
 import { EmptyState } from "../../components/ui/EmptyState.jsx";
+import { ErrorSummary } from "../../components/ui/ErrorSummary.jsx";
+import { Field } from "../../components/ui/Field.jsx";
 import { Skeleton } from "../../components/ui/Skeleton.jsx";
 import { JadwalMentor } from "../jadwal/JadwalMentor.jsx";
 import { useAsync } from "../../lib/useAsync.js";
-import { formatRating, formatRupiah } from "../../lib/format.js";
+import {
+  formatDurasi,
+  formatJamRentang,
+  formatRating,
+  formatRupiah,
+  formatTanggal,
+} from "../../lib/format.js";
+
+function hitungDurasiMenit(jamMulai, jamSelesai) {
+  if (!jamMulai || !jamSelesai) return 0;
+  const [h1, m1] = String(jamMulai).split(":").map(Number);
+  const [h2, m2] = String(jamSelesai).split(":").map(Number);
+  if ([h1, m1, h2, m2].some((nilai) => Number.isNaN(nilai))) return 0;
+  return h2 * 60 + m2 - (h1 * 60 + m1);
+}
 
 function pesanError(error) {
   if (!error) {
@@ -28,10 +46,55 @@ function pesanError(error) {
 
 export function HalamanDetailMentor() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { data: mentor, error, loading, reload } = useAsync(
     () => ambilMentor(id),
     [id],
   );
+  const [slotTerpilih, setSlotTerpilih] = useState(null);
+  const [mapelId, setMapelId] = useState("");
+  const [memesan, setMemesan] = useState(false);
+  const [ringkasanError, setRingkasanError] = useState([]);
+
+  function handlePilihSlot(slot) {
+    setSlotTerpilih(slot);
+    setRingkasanError([]);
+    if (!mapelId && mentor?.daftarMapel?.length === 1) {
+      setMapelId(String(mentor.daftarMapel[0].id));
+    }
+  }
+
+  async function pesanSesi(event) {
+    event.preventDefault();
+    if (!slotTerpilih) return;
+
+    const mapelTerpilih = mapelId || (mentor?.daftarMapel?.length === 1 ? String(mentor.daftarMapel[0].id) : "");
+    if (!mapelTerpilih) {
+      setRingkasanError([{ message: "Pilih mata pelajaran terlebih dulu." }]);
+      return;
+    }
+
+    setMemesan(true);
+    setRingkasanError([]);
+
+    try {
+      await buatBooking({ jadwalId: slotTerpilih.id, mapelId: Number(mapelTerpilih) });
+      navigate("/siswa/booking", {
+        state: { toast: "Sesi dipesan. Menunggu konfirmasi mentor." },
+      });
+    } catch (err) {
+      setRingkasanError([
+        {
+          message:
+            err?.detail ??
+            err?.message ??
+            "Tidak bisa memesan sesi. Periksa koneksi, lalu coba lagi.",
+        },
+      ]);
+    } finally {
+      setMemesan(false);
+    }
+  }
 
   if (loading) {
     return (
@@ -158,7 +221,56 @@ export function HalamanDetailMentor() {
         </ul>
       </section>
 
-      <JadwalMentor mentorId={mentor.id} />
+      <JadwalMentor mentorId={mentor.id} onPilihSlot={handlePilihSlot} />
+
+      {slotTerpilih && (
+        <form
+          onSubmit={pesanSesi}
+          className="mt-6 rounded-kontrol border border-garis-buku bg-putih p-4"
+        >
+          <h3 className="font-judul text-lg text-grafit">Pesan sesi</h3>
+          <p className="mt-1 text-sm text-grafit-pudar">
+            {formatTanggal(slotTerpilih.tanggal)},{" "}
+            {formatJamRentang(slotTerpilih.jamMulai, slotTerpilih.jamSelesai)}
+            {(() => {
+              const durasi = hitungDurasiMenit(slotTerpilih.jamMulai, slotTerpilih.jamSelesai);
+              if (durasi <= 0) return null;
+              const estimasi = Math.round((Number(mentor.tarifPerJam) * durasi) / 60);
+              return ` · ${formatDurasi(durasi)} · Perkiraan ${formatRupiah(estimasi)}`;
+            })()}
+          </p>
+
+          <ErrorSummary
+            title="Tidak bisa memesan sesi"
+            items={ringkasanError}
+          />
+
+          <div className="mt-4 max-w-md">
+            <Field
+              as="select"
+              label="Mata pelajaran"
+              placeholder="Pilih mata pelajaran"
+              value={mapelId}
+              onChange={(event) => {
+                setMapelId(event.target.value);
+                setRingkasanError([]);
+              }}
+              options={mentor.daftarMapel.map((mapel) => ({
+                value: String(mapel.id),
+                label: `${mapel.nama} (${mapel.jenjang})`,
+              }))}
+              required
+            />
+          </div>
+
+          <div className="mt-4">
+            <Button type="submit" variant="utama" isLoading={memesan}>
+              Pesan sesi
+            </Button>
+          </div>
+        </form>
+      )}
+
       {/* TODO Ilyas: daftar ulasan — komponen daftar ulasan akan dipasang di sini. */}
     </section>
   );

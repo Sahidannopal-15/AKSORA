@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { Search, TriangleAlert } from "lucide-react";
 
 import { batal, daftarBookingSaya } from "../../api/booking.js";
@@ -102,13 +103,14 @@ function BarisBooking({ booking, onMintaBatal, disabledBatal }) {
 }
 
 export function HalamanBookingSaya() {
+  const location = useLocation();
   const { data: bookings, error, loading, reload } = useAsync(
     daftarBookingSaya,
     [],
   );
   const [targetBatal, setTargetBatal] = useState(null);
   const [processingId, setProcessingId] = useState(null);
-  const [toast, setToast] = useState("");
+  const [toast, setToast] = useState(() => location.state?.toast ?? "");
   const [toastError, setToastError] = useState(false);
 
   async function konfirmasiBatal() {

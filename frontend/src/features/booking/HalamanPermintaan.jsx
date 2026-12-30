@@ -29,14 +29,18 @@ function pesanError(error) {
 
 function BarisPermintaan({
   booking,
-  processingId,
+  aksiAktif,
   onKonfirmasi,
   onTolak,
   onSelesai,
   onToast,
 }) {
   const lunas = booking.pembayaran?.status === "LUNAS";
-  const sedangAksi = processingId !== null;
+  const sedangAksi = aksiAktif !== null;
+  const sedangKonfirmasi =
+    aksiAktif?.id === booking.id && aksiAktif?.aksi === "konfirmasi";
+  const sedangTolak =
+    aksiAktif?.id === booking.id && aksiAktif?.aksi === "tolak";
   const formAbsensi = booking.status === "DIKONFIRMASI" && lunas;
   const tungguPembayaran = booking.status === "DIKONFIRMASI" && !lunas;
   const tunjukkanPembayaran =
@@ -83,14 +87,16 @@ function BarisPermintaan({
                 <Button
                   variant="sekunder"
                   onClick={() => onTolak(booking)}
-                  disabled={sedangAksi}
+                  isLoading={sedangTolak}
+                  disabled={sedangAksi && !sedangTolak}
                 >
                   Tolak
                 </Button>
                 <Button
                   variant="utama"
                   onClick={() => onKonfirmasi(booking)}
-                  isLoading={sedangAksi}
+                  isLoading={sedangKonfirmasi}
+                  disabled={sedangAksi && !sedangKonfirmasi}
                 >
                   Konfirmasi
                 </Button>
@@ -130,14 +136,14 @@ export function HalamanPermintaan() {
     daftarPermintaan,
     [],
   );
-  const [processingId, setProcessingId] = useState(null);
+  const [aksiAktif, setAksiAktif] = useState(null);
   const [toast, setToast] = useState("");
   const [toastError, setToastError] = useState(false);
 
   async function jalankanAksi(booking, aksi) {
-    if (processingId) return;
+    if (aksiAktif) return;
 
-    setProcessingId(booking.id);
+    setAksiAktif({ id: booking.id, aksi });
 
     try {
       if (aksi === "konfirmasi") {
@@ -153,7 +159,7 @@ export function HalamanPermintaan() {
       setToast(pesanError(error));
       setToastError(true);
     } finally {
-      setProcessingId(null);
+      setAksiAktif(null);
     }
   }
 
@@ -208,7 +214,7 @@ export function HalamanPermintaan() {
               <BarisPermintaan
                 key={booking.id}
                 booking={booking}
-                processingId={processingId}
+                aksiAktif={aksiAktif}
                 onKonfirmasi={(item) => jalankanAksi(item, "konfirmasi")}
                 onTolak={(item) => jalankanAksi(item, "tolak")}
                 onSelesai={reload}
