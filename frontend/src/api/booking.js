@@ -1,6 +1,7 @@
 import { api } from "./client.js";
 import {
   batalMock,
+  buatBookingMock,
   catatAbsensiMock,
   daftarBookingSayaMock,
   daftarPermintaanMock,
@@ -20,6 +21,18 @@ function normalisasiDaftar(data) {
   if (Array.isArray(data)) return data;
   if (data && Array.isArray(data.data)) return data.data;
   return [];
+}
+
+export async function buatBooking({ jadwalId, mapelId }) {
+  const payload = { jadwalId: Number(jadwalId), mapelId: Number(mapelId) };
+
+  if (USE_MOCK) {
+    await tunda();
+    return buatBookingMock(payload);
+  }
+
+  const { data } = await api.post("/bookings", payload);
+  return data ?? null;
 }
 
 export async function daftarBookingSaya() {
