@@ -1,5 +1,5 @@
-import { Navigate, useLocation } from "react-router-dom";
-import { masuk } from "../../api/auth.js";
+import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { masuk, USE_MOCK } from "../../api/auth.js";
 import { useAuth } from "../../auth/useAuth.js";
 import { Button } from "../../components/ui/Button.jsx";
 import { ErrorSummary } from "../../components/ui/ErrorSummary.jsx";
@@ -9,9 +9,14 @@ import { Kerangka, useKirim } from "./bersama.jsx";
 export function HalamanMasuk() {
   const { user, login } = useAuth();
   const { state } = useLocation();
-  const { kirim, isLoading, galat } = useKirim(async (data) => login(await masuk(data)));
+  const navigate = useNavigate();
+  const { kirim, isLoading, galat } = useKirim(async (data) => {
+    await login(await masuk(data));
+    if (USE_MOCK) navigate("/");
+  });
 
-  if (user) return <Navigate to={`/${user.role.toLowerCase()}`} replace />;
+  // Di mode mock selalu ada user tiruan, jadi form tetap ditampilkan.
+  if (user && !USE_MOCK) return <Navigate to={`/${user.role.toLowerCase()}`} replace />;
 
   return (
     <Kerangka judul="Masuk">
