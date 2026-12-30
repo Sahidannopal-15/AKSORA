@@ -18,6 +18,7 @@ import java.util.List;
 
 import com.aksora.booking.dto.BookingResponse;
 import com.aksora.booking.dto.BuatBookingRequest;
+import com.aksora.booking.dto.CatatAbsensiRequest;
 import com.aksora.common.enums.Jenjang;
 import com.aksora.common.enums.StatusBooking;
 import com.aksora.common.exception.GlobalExceptionHandler;
@@ -95,6 +96,19 @@ class BookingControllerTest {
         mockMvc.perform(get("/api/bookings/101").principal(siswa))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(101));
+    }
+
+    @Test
+    void postAbsensiMengembalikanBookingSelesai() throws Exception {
+        when(service.catatAbsensi(eq(2L), eq(101L), any(CatatAbsensiRequest.class)))
+                .thenReturn(contoh(StatusBooking.SELESAI));
+
+        mockMvc.perform(post("/api/bookings/101/absensi")
+                        .principal(mentor)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"HADIR\",\"catatan\":\"Tepat waktu\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("SELESAI"));
     }
 
     @Test
