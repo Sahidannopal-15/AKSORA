@@ -6,9 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.aksora.absensi.Absensi;
 import com.aksora.admin.Admin;
 import com.aksora.booking.Booking;
 import com.aksora.common.enums.Jenjang;
+import com.aksora.common.enums.StatusAbsensi;
 import com.aksora.common.enums.StatusBooking;
 import com.aksora.common.enums.StatusJadwal;
 import com.aksora.common.exception.AturanBisnisException;
@@ -16,6 +18,7 @@ import com.aksora.common.exception.DilarangException;
 import com.aksora.common.exception.TidakDitemukanException;
 import com.aksora.jadwal.Jadwal;
 import com.aksora.mapel.Mapel;
+import com.aksora.pembayaran.Qris;
 import com.aksora.user.Siswa;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -250,5 +253,44 @@ class MentorTest {
         pemilik.tolakBooking(bookingDua);
         assertEquals(StatusBooking.DITOLAK, bookingDua.getStatus());
         assertEquals(StatusJadwal.TERSEDIA, jadwalDua.getStatus());
+    }
+
+    @Test
+    void catatAbsensiHanyaBisaOlehMentorPemilikJadwalDanMengubahBookingMenjadiSelesai() {
+        LocalDate tanggalDepan = LocalDate.of(2099, 1, 16);
+        Admin admin = buatAdmin();
+        Mapel matematika = new Mapel("Matematika", Jenjang.SMA);
+
+        Mentor pemilik = buatMentorBaru();
+        pemilik.ubahProfil("Bio", new BigDecimal("85000"));
+        pemilik.tambahMapel(matematika);
+        pemilik.verifikasi(admin);
+
+        Mentor mentorLain = new Mentor("Dimas", "dimas@aksora.id", "hash");
+        Siswa siswa = new Siswa("Budi", "budi@aksora.id", "hash", Jenjang.SMA, "SMAN 1");
+
+        Jadwal jadwal = pemilik.tambahJadwal(tanggalDepan, LocalTime.of(10, 0), LocalTime.of(11, 0));
+        Booking booking = new Booking(siswa, jadwal, matematika);
+        pemilik.konfirmasiBooking(booking);
+
+        // Belum lunas -> ditolak AturanBisnisException oleh Booking.tambahAbsensi
+        assertThrows(AturanBisnisException.class,
+                () -> pemilik.catatAbsensi(booking, StatusAbsensi.HADIR, "Hadir"));
+
+        // Bayar lunas pakai QRIS
+        booking.bayar(new Qris());
+
+        // Mentor lain dan null -> ditolak DilarangException
+        assertThrows(DilarangException.class,
+                () -> mentorLain.catatAbsensi(booking, StatusAbsensi.HADIR, "Hadir"));
+        assertThrows(DilarangException.class,
+                () -> pemilik.catatAbsensi(null, StatusAbsensi.HADIR, "Hadir"));
+
+        // Mentor pemilik mencatat absensi -> berhasil & status menjadi SELESAI
+        Absensi absensi = pemilik.catatAbsensi(booking, StatusAbsensi.HADIR, "Aktif bertanya");
+        assertEquals(StatusAbsensi.HADIR, absensi.getStatus());
+        assertTrue(absensi.isHadir());
+        assertEquals("Aktif bertanya", absensi.getCatatan());
+        assertEquals(StatusBooking.SELESAI, booking.getStatus());
     }
 }
