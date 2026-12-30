@@ -6,6 +6,7 @@ import com.aksora.common.enums.StatusBooking;
 import com.aksora.jadwal.Jadwal;
 import com.aksora.mapel.Mapel;
 import com.aksora.mentor.Mentor;
+import com.aksora.pembayaran.Pembayaran;
 import com.aksora.user.Siswa;
 import com.aksora.user.User;
 
@@ -71,6 +72,9 @@ public class Booking {
 
     @Column(name = "dibuat_pada", nullable = false)
     private LocalDateTime dibuatPada;
+
+    @OneToOne(mappedBy = "booking", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Pembayaran pembayaran;
 
     @OneToOne(mappedBy = "booking", cascade = CascadeType.ALL, orphanRemoval = true)
     private Absensi absensi;
@@ -156,6 +160,10 @@ public class Booking {
 
     public LocalDateTime getDibuatPada() {
         return dibuatPada;
+    }
+
+    public Pembayaran getPembayaran() {
+        return pembayaran;
     }
 
     public Absensi getAbsensi() {
@@ -258,8 +266,7 @@ public class Booking {
 
     /** True bila pembayaran sudah lunas (R15/R16). */
     public boolean isLunas() {
-        // TODO Naufal: T4.5, setelah entity Pembayaran ada.
-        return false;
+        return pembayaran != null && pembayaran.isLunas();
     }
 
     /** True bila pemilik adalah siswa pembuat booking ini. */
