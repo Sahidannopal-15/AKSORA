@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.aksora.booking.dto.BookingResponse;
 import com.aksora.booking.dto.BuatBookingRequest;
+import com.aksora.booking.dto.CatatAbsensiRequest;
 import com.aksora.common.enums.StatusBooking;
 import com.aksora.common.exception.DilarangException;
 import com.aksora.common.exception.TidakDitemukanException;
@@ -98,6 +99,14 @@ public class BookingService {
         Mentor mentor = cariMentor(mentorId);
         Booking booking = cariBookingDetail(bookingId);
         mentor.tolakBooking(booking);
+        return BookingResponse.dari(bookingRepository.saveAndFlush(booking));
+    }
+
+    /** Menyimpan catatan absensi oleh mentor pemilik jadwal (R19). */
+    public BookingResponse catatAbsensi(Long mentorId, Long bookingId, CatatAbsensiRequest request) {
+        Mentor mentor = cariMentor(mentorId);
+        Booking booking = cariBookingDetail(bookingId);
+        mentor.catatAbsensi(booking, request.status(), request.catatan());
         return BookingResponse.dari(bookingRepository.saveAndFlush(booking));
     }
 

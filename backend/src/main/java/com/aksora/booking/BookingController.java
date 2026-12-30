@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.aksora.booking.dto.BookingResponse;
 import com.aksora.booking.dto.BuatBookingRequest;
+import com.aksora.booking.dto.CatatAbsensiRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -19,10 +20,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Endpoint pemesanan sesi, daftar riwayat, konfirmasi, penolakan, dan pembatalan (F5). */
+/** Endpoint pemesanan sesi, riwayat, konfirmasi/tolak, pembatalan, dan absensi mentor (F5/F7). */
 @RestController
 @RequestMapping("/api/bookings")
-@Tag(name = "Booking", description = "Pemesanan sesi, daftar booking, konfirmasi/tolak mentor, dan pembatalan siswa")
+@Tag(name = "Booking", description = "Pemesanan sesi, daftar booking, konfirmasi/tolak mentor, pembatalan siswa, dan absensi mentor")
 public class BookingController {
 
     private final BookingService bookingService;
@@ -53,6 +54,16 @@ public class BookingController {
     @Operation(summary = "Ambil detail satu booking bagi pihak terkait")
     public BookingResponse detail(Principal principal, @PathVariable Long id) {
         return bookingService.detail(Long.valueOf(principal.getName()), id);
+    }
+
+    @PostMapping("/{id}/absensi")
+    @PreAuthorize("hasRole('MENTOR')")
+    @Operation(summary = "Catat absensi booking oleh mentor pemilik jadwal")
+    public BookingResponse catatAbsensi(
+            Principal principal,
+            @PathVariable Long id,
+            @Valid @RequestBody CatatAbsensiRequest request) {
+        return bookingService.catatAbsensi(Long.valueOf(principal.getName()), id, request);
     }
 
     @PatchMapping("/{id}/konfirmasi")

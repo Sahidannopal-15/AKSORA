@@ -15,7 +15,9 @@ import java.util.Optional;
 import com.aksora.admin.Admin;
 import com.aksora.booking.dto.BookingResponse;
 import com.aksora.booking.dto.BuatBookingRequest;
+import com.aksora.booking.dto.CatatAbsensiRequest;
 import com.aksora.common.enums.Jenjang;
+import com.aksora.common.enums.StatusAbsensi;
 import com.aksora.common.enums.StatusBooking;
 import com.aksora.common.exception.AturanBisnisException;
 import com.aksora.common.exception.DilarangException;
@@ -25,6 +27,8 @@ import com.aksora.jadwal.JadwalRepository;
 import com.aksora.mapel.Mapel;
 import com.aksora.mapel.MapelRepository;
 import com.aksora.mentor.Mentor;
+import com.aksora.pembayaran.Pembayaran;
+import com.aksora.pembayaran.Qris;
 import com.aksora.user.Siswa;
 import com.aksora.user.UserRepository;
 import org.junit.jupiter.api.Test;
@@ -215,6 +219,54 @@ class BookingServiceTest {
         assertThat(jTolak.isTersedia()).isTrue();
         assertThat(dibatalkan.status()).isEqualTo(StatusBooking.DIBATALKAN);
         assertThat(jBatal.isTersedia()).isTrue();
+    }
+
+    @Test
+    void catatAbsensiOlehMentorPemilikMengubahBookingMenjadiSelesai() {
+        Mapel mp = mapel(3L, "Matematika", Jenjang.SMA);
+        Siswa s = siswa(1L, Jenjang.SMA);
+        Mentor m = mentor(2L, mp);
+        Jadwal j = jadwal(10L, m, HARI_DEPAN, LocalTime.of(14, 0), LocalTime.of(15, 30));
+        Booking b = new Booking(s, j, mp);
+        ReflectionTestUtils.setField(b, "id", 101L);
+        b.konfirmasi();
+        Pembayaran pembayaran = new Pembayaran(b, b.hitungBiaya());
+        pembayaran.proses(new Qris());
+        ReflectionTestUtils.setField(b, "pembayaran", pembayaran);
+
+        when(userRepository.findById(2L)).thenReturn(Optional.of(m));
+        when(bookingRepository.findDetailById(101L)).thenReturn(Optional.of(b));
+        when(bookingRepository.saveAndFlush(b)).thenReturn(b);
+
+        BookingResponse respons = service.catatAbsensi(2L, 101L,
+                new CatatAbsensiRequest(StatusAbsensi.HADIR, "Tepat waktu"));
+
+        assertThat(respons.status()).isEqualTo(StatusBooking.SELESAI);
+        assertThat(respons.absensi()).isNotNull();
+        assertThat(respons.absensi().status()).isEqualTo(StatusAbsensi.HADIR);
+        assertThat(respons.absensi().catatan()).isEqualTo("Tepat waktu");
+    }
+
+    @Test
+    void catatAbsensiOlehMentorLainDitolak() {
+        Mapel mp = mapel(3L, "Matematika", Jenjang.SMA);
+        Siswa s = siswa(1L, Jenjang.SMA);
+        Mentor pemilik = mentor(2L, mp);
+        Mentor lain = mentor(9L, mp);
+        Jadwal j = jadwal(10L, pemilik, HARI_DEPAN, LocalTime.of(14, 0), LocalTime.of(15, 30));
+        Booking b = new Booking(s, j, mp);
+        ReflectionTestUtils.setField(b, "id", 101L);
+        b.konfirmasi();
+        Pembayaran pembayaran = new Pembayaran(b, b.hitungBiaya());
+        pembayaran.proses(new Qris());
+        ReflectionTestUtils.setField(b, "pembayaran", pembayaran);
+
+        when(userRepository.findById(9L)).thenReturn(Optional.of(lain));
+        when(bookingRepository.findDetailById(101L)).thenReturn(Optional.of(b));
+
+        assertThatThrownBy(() -> service.catatAbsensi(9L, 101L,
+                new CatatAbsensiRequest(StatusAbsensi.HADIR, "Hadir")))
+                .isInstanceOf(DilarangException.class);
     }
 
     @Test
