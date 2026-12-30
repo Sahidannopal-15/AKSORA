@@ -6,6 +6,7 @@ import com.aksora.common.enums.StatusBooking;
 import com.aksora.jadwal.Jadwal;
 import com.aksora.mapel.Mapel;
 import com.aksora.mentor.Mentor;
+import com.aksora.pembayaran.MetodePembayaran;
 import com.aksora.pembayaran.Pembayaran;
 import com.aksora.user.Siswa;
 import com.aksora.user.User;
@@ -262,6 +263,23 @@ public class Booking {
         }
         jadwal.bebaskan();
         status = StatusBooking.DIBATALKAN;
+    }
+
+    /** Membayar booking DIKONFIRMASI yang jadwalnya belum lewat (R15). */
+    public Pembayaran bayar(MetodePembayaran metode) {
+        if (status != StatusBooking.DIKONFIRMASI) {
+            throw new AturanBisnisException("Hanya booking yang sudah dikonfirmasi yang bisa dibayar.");
+        }
+        if (!LocalDateTime.of(jadwal.getTanggal(), jadwal.getJamMulai()).isAfter(LocalDateTime.now(jam))) {
+            throw new AturanBisnisException("Jadwal sudah lewat, tidak bisa dibayar.");
+        }
+        if (pembayaran != null) {
+            throw new AturanBisnisException("Booking ini sudah memiliki pembayaran.");
+        }
+        Pembayaran baru = new Pembayaran(this, hitungBiaya());
+        baru.proses(metode);
+        pembayaran = baru;
+        return baru;
     }
 
     /** True bila pembayaran sudah lunas (R15/R16). */

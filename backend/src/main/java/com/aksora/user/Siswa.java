@@ -8,6 +8,8 @@ import com.aksora.common.exception.AturanBisnisException;
 import com.aksora.common.exception.DilarangException;
 import com.aksora.jadwal.Jadwal;
 import com.aksora.mapel.Mapel;
+import com.aksora.pembayaran.MetodePembayaran;
+import com.aksora.pembayaran.Pembayaran;
 import jakarta.persistence.*;
 import java.util.List;
 
@@ -64,6 +66,13 @@ public class Siswa extends User {
         booking.batalkan();
     }
 
-    // TODO Raihan: bayarBooking menunggu Pembayaran dan Booking.bayar();
-    // beriRating menunggu Rating dan Booking.tambahRating().
+    /** Membayar booking milik sendiri (R15). */
+    public Pembayaran bayarBooking(Booking booking, MetodePembayaran metode) {
+        if (!booking.dimilikiOleh(this)) {
+            throw new DilarangException("Booking ini bukan milik kamu.");
+        }
+        return booking.bayar(metode);
+    }
+
+    // TODO Raihan: beriRating menunggu Rating dan Booking.tambahRating().
 }
