@@ -23,6 +23,6 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     @EntityGraph(attributePaths = {"siswa", "jadwal", "jadwal.mentor", "mapel", "pembayaran", "absensi"})
     List<Booking> findByJadwalMentorIdOrderByDibuatPadaDesc(Long mentorId);
 
-    @EntityGraph(attributePaths = {"siswa", "jadwal", "jadwal.mentor", "mapel", "pembayaran", "absensi"})
+    @EntityGraph(attributePaths = {"siswa", "jadwal", "jadwal.mentor", "mapel", "pembayaran", "absensi", "rating"})
     Optional<Booking> findDetailById(Long id);
 }

@@ -16,6 +16,7 @@ import com.aksora.mapel.Mapel;
 import com.aksora.mentor.Mentor;
 import com.aksora.mentor.pencarian.dto.MentorDetailResponse;
 import com.aksora.mentor.pencarian.dto.MentorRingkasanResponse;
+import com.aksora.rating.RatingRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
 
@@ -140,5 +141,28 @@ class MentorPencarianServiceTest {
 
         assertThatThrownBy(() -> service.detail(99L))
                 .isInstanceOf(TidakDitemukanException.class);
+    }
+
+    @Test
+    void pencarianDanDetailMemuatRataRataDanJumlahRatingDariRatingRepository() {
+        RatingRepository ratingRepository = mock(RatingRepository.class);
+        MentorPencarianService serviceDenganRating =
+                new MentorPencarianService(repository, ratingRepository);
+
+        Mapel mathSma = mapel(1L, "Matematika", Jenjang.SMA);
+        Mentor m = mentor(1L, "Rina", true, true, mathSma);
+        when(repository.findMentorTerverifikasiDanAktif()).thenReturn(List.of(m));
+        when(repository.findDetailTerverifikasiDanAktifById(1L)).thenReturn(Optional.of(m));
+        when(ratingRepository.rataRataByMentorId(1L)).thenReturn(4.8);
+        when(ratingRepository.hitungByMentorId(1L)).thenReturn(31L);
+
+        List<MentorRingkasanResponse> hasil = serviceDenganRating.cari(null, null);
+        assertThat(hasil).hasSize(1);
+        assertThat(hasil.get(0).ratingRataRata()).isEqualTo(4.8);
+        assertThat(hasil.get(0).jumlahRating()).isEqualTo(31);
+
+        MentorDetailResponse detail = serviceDenganRating.detail(1L);
+        assertThat(detail.ratingRataRata()).isEqualTo(4.8);
+        assertThat(detail.jumlahRating()).isEqualTo(31);
     }
 }

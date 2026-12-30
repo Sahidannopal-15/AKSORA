@@ -8,6 +8,7 @@ import com.aksora.mapel.Mapel;
 import com.aksora.mentor.Mentor;
 import com.aksora.pembayaran.MetodePembayaran;
 import com.aksora.pembayaran.Pembayaran;
+import com.aksora.rating.Rating;
 import com.aksora.user.Siswa;
 import com.aksora.user.User;
 
@@ -79,6 +80,9 @@ public class Booking {
 
     @OneToOne(mappedBy = "booking", cascade = CascadeType.ALL, orphanRemoval = true)
     private Absensi absensi;
+
+    @OneToOne(mappedBy = "booking", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Rating rating;
 
     private transient Clock jam = Clock.system(ZoneId.of("Asia/Jakarta"));
 
@@ -169,6 +173,10 @@ public class Booking {
 
     public Absensi getAbsensi() {
         return absensi;
+    }
+
+    public Rating getRating() {
+        return rating;
     }
 
     public Siswa getSiswa() {
@@ -279,6 +287,23 @@ public class Booking {
         Pembayaran baru = new Pembayaran(this, hitungBiaya());
         baru.proses(metode);
         pembayaran = baru;
+        return baru;
+    }
+
+    /**
+     * Menambahkan rating dan ulasan untuk booking SELESAI yang dihadiri siswa,
+     * maksimal satu kali per booking (R20).
+     */
+    public Rating tambahRating(int skor, String ulasan) {
+        if (status != StatusBooking.SELESAI || absensi == null || !absensi.isHadir()) {
+            throw new AturanBisnisException(
+                    "Ulasan hanya bisa dikirim setelah sesi selesai dan kamu hadir.");
+        }
+        if (rating != null) {
+            throw new AturanBisnisException("Ulasan untuk sesi ini sudah pernah dikirim.");
+        }
+        Rating baru = new Rating(this, skor, ulasan);
+        this.rating = baru;
         return baru;
     }
 
