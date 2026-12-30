@@ -9,6 +9,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
 import com.aksora.common.enums.Role;
+import com.aksora.user.User;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -76,6 +77,22 @@ public class JwtService {
 
     private static SecretKey kunci(String secret) {
         return new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256");
+    }
+
+    /**
+     * Membuat token akses untuk subjek (id user) dan peran tertentu.
+     *
+     * @param user user terautentikasi, wajib memiliki id dan peran
+     * @return string token siap dipakai di header {@code Authorization: Bearer <token>}
+     */
+    public String buatToken(User user) {
+        if (user == null) {
+            throw new IllegalArgumentException("User tidak boleh kosong.");
+        }
+        if (user.getId() == null) {
+            throw new IllegalArgumentException("Id user tidak boleh kosong.");
+        }
+        return buatToken(user.getId().toString(), user.getRole());
     }
 
     /**

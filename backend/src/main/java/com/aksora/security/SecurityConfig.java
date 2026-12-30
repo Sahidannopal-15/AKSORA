@@ -2,6 +2,7 @@ package com.aksora.security;
 
 import java.time.Clock;
 import java.util.List;
+import com.aksora.user.UserRepository;
 import org.springframework.http.HttpMethod;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -33,6 +34,7 @@ public class SecurityConfig {
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http,
                                    JwtService jwtService,
+                                   UserRepository userRepository,
                                    ProblemDetailWriter problemDetailWriter,
                                    ProblemDetailAuthenticationEntryPoint authenticationEntryPoint,
                                    ProblemDetailAccessDeniedHandler accessDeniedHandler,
@@ -60,7 +62,7 @@ public class SecurityConfig {
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(authenticationEntryPoint)
                         .accessDeniedHandler(accessDeniedHandler))
-                .addFilterBefore(new JwtAuthFilter(jwtService, problemDetailWriter),
+                .addFilterBefore(new JwtAuthFilter(jwtService, userRepository, problemDetailWriter),
                         UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }

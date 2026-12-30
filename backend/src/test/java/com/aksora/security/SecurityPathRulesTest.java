@@ -1,5 +1,7 @@
 package com.aksora.security;
 
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -9,8 +11,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Optional;
 
+import com.aksora.admin.Admin;
+import com.aksora.common.enums.Jenjang;
 import com.aksora.common.enums.Role;
+import com.aksora.mentor.Mentor;
+import com.aksora.user.Siswa;
+import com.aksora.user.User;
+import com.aksora.user.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,6 +28,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
@@ -34,8 +46,36 @@ class SecurityPathRulesTest {
     @Autowired
     private JwtService jwtService;
 
+    @MockitoBean
+    private UserRepository userRepository;
+
     @Value("${jwt.secret}")
     private String jwtSecret;
+
+    @BeforeEach
+    void siapkanUserAktif() {
+        siapkanUser(10L, Role.SISWA, true);
+        siapkanUser(11L, Role.MENTOR, true);
+        siapkanUser(12L, Role.ADMIN, true);
+        siapkanUser(13L, Role.SISWA, true);
+        siapkanUser(14L, Role.MENTOR, true);
+        siapkanUser(15L, Role.SISWA, true);
+        siapkanUser(16L, Role.SISWA, true);
+    }
+
+    private void siapkanUser(Long id, Role role, boolean aktif) {
+        User user = switch (role) {
+            case SISWA -> new Siswa("Siswa " + id, "siswa" + id + "@aksora.test", "hash", Jenjang.SMA, "SMA");
+            case MENTOR -> new Mentor("Mentor " + id, "mentor" + id + "@aksora.test", "hash");
+            case ADMIN -> new Admin("Admin " + id, "admin" + id + "@aksora.test", "hash");
+        };
+        ReflectionTestUtils.setField(user, "id", id);
+        if (!aktif) {
+            Admin admin = mock(Admin.class);
+            user.ubahStatusAktif(admin, false);
+        }
+        when(userRepository.findById(id)).thenReturn(Optional.of(user));
+    }
 
     @Test
     void daftarMapelTanpaTokenTidakMemberikan401Atau403() throws Exception {
@@ -175,6 +215,47 @@ class SecurityPathRulesTest {
         mockMvc.perform(get("/api/siswa/tes")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void userNonaktifDitolak401WalauTokenMasihBerlaku() throws Exception {
+        siapkanUser(20L, Role.SISWA, false);
+
+        mockMvc.perform(get("/api/siswa/tes")
+                        .header(HttpHeaders.AUTHORIZATION, bearer("20", Role.SISWA)))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.title").value("Autentikasi diperlukan"));
+    }
+
+    @Test
+    void userTidakDitemukanDitolak401WalauTokenMasihBerlaku() throws Exception {
+        when(userRepository.findById(99L)).thenReturn(Optional.empty());
+
+        mockMvc.perform(get("/api/siswa/tes")
+                        .header(HttpHeaders.AUTHORIZATION, bearer("99", Role.SISWA)))
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(401));
+    }
+
+    @Test
+    void subjekNonNumerikDitolak401() throws Exception {
+        mockMvc.perform(get("/api/siswa/tes")
+                        .header(HttpHeaders.AUTHORIZATION, bearer("bukan-angka", Role.SISWA)))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401));
+    }
+
+    @Test
+    void daftarMapelDenganTokenUserNonaktifTetap200() throws Exception {
+        siapkanUser(21L, Role.SISWA, false);
+
+        mockMvc.perform(get("/api/mapel")
+                        .header(HttpHeaders.AUTHORIZATION, bearer("21", Role.SISWA)))
+                .andExpect(status().isOk())
+                .andExpect(content().string("mapel"));
     }
 
     private String bearer(String subjek, Role role) {
