@@ -7,6 +7,7 @@ import com.aksora.common.enums.StatusBooking;
 import com.aksora.common.exception.AturanBisnisException;
 import com.aksora.common.exception.DilarangException;
 import com.aksora.common.exception.TidakDitemukanException;
+import com.aksora.user.Siswa;
 import com.aksora.user.User;
 import com.aksora.user.UserRepository;
 
@@ -55,7 +56,7 @@ public class PembayaranService {
             throw new TidakDitemukanException("Booking tidak ditemukan.");
         }
 
-        if (!booking.dimilikiOleh(siswa)) {
+        if (!(siswa instanceof Siswa) || !booking.dimilikiOleh(siswa)) {
             throw new DilarangException(
                     "Anda tidak memiliki booking ini."
             );
@@ -67,21 +68,10 @@ public class PembayaranService {
             );
         }
 
-        if (pembayaranRepository.existsByBookingId(bookingId)) {
-            throw new AturanBisnisException(
-                    "Booking ini sudah memiliki pembayaran."
-            );
-        }
-
-        Pembayaran pembayaran = new Pembayaran(
+        Pembayaran pembayaran = ((Siswa) siswa).bayarBooking(
                 booking,
-                booking.hitungBiaya()
+                MetodePembayaranFactory.buat(metode, detail)
         );
-
-        MetodePembayaran strategi =
-                MetodePembayaranFactory.buat(metode, detail);
-
-        pembayaran.proses(strategi);
 
         return pembayaranRepository.save(pembayaran);
     }
@@ -129,7 +119,7 @@ public List<Pembayaran> daftarPembayaranSiswa(Long siswaId) {
                     new TidakDitemukanException("Siswa tidak ditemukan.")
             );
 
-    if (!(siswa instanceof com.aksora.user.Siswa)) {
+    if (!(siswa instanceof Siswa)) {
         throw new DilarangException("Hanya siswa yang dapat melihat pembayaran.");
     }
 

@@ -282,13 +282,13 @@ public class Booking {
         if (!LocalDateTime.of(jadwal.getTanggal(), jadwal.getJamMulai()).isAfter(LocalDateTime.now(jam))) {
             throw new AturanBisnisException("Jadwal sudah lewat, tidak bisa dibayar.");
         }
-        if (pembayaran != null) {
-            throw new AturanBisnisException("Booking ini sudah memiliki pembayaran.");
+        if (isLunas()) {
+            throw new AturanBisnisException("Booking ini sudah dibayar.");
         }
-        Pembayaran baru = new Pembayaran(this, hitungBiaya());
-        baru.proses(metode);
-        pembayaran = baru;
-        return baru;
+        Pembayaran hasil = pembayaran != null ? pembayaran : new Pembayaran(this, hitungBiaya());
+        hasil.proses(metode);
+        pembayaran = hasil;
+        return hasil;
     }
 
     /**
