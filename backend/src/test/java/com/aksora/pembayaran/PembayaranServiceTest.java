@@ -73,8 +73,12 @@ class PembayaranServiceTest {
         when(booking.hitungBiaya())
                 .thenReturn(new BigDecimal("150000"));
 
-        when(pembayaranRepository.existsByBookingId(10L))
-                .thenReturn(false);
+        when(booking.bayar(any(MetodePembayaran.class)))
+                .thenAnswer(invocation -> {
+                    Pembayaran p = new Pembayaran(booking, new BigDecimal("150000"));
+                    p.proses(invocation.getArgument(0));
+                    return p;
+                });
 
         when(pembayaranRepository.save(any(Pembayaran.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
@@ -150,8 +154,8 @@ class PembayaranServiceTest {
 
     @Test
     void bookingYangSudahMemilikiPembayaranDitolak() {
-        when(pembayaranRepository.existsByBookingId(10L))
-                .thenReturn(true);
+        when(booking.bayar(any(MetodePembayaran.class)))
+                .thenThrow(new AturanBisnisException("Booking ini sudah dibayar."));
 
         assertThrows(
                 AturanBisnisException.class,
@@ -165,6 +169,16 @@ class PembayaranServiceTest {
 
         verify(pembayaranRepository, never())
                 .save(any(Pembayaran.class));
+    }
+
+    @Test
+    void pembayaranGagalBisaDicobaLagiSampaiLunas() {
+        Pembayaran p = new Pembayaran(booking, new BigDecimal("150000"));
+
+        assertFalse(p.proses(new EWallet("DANA", "123")));
+        assertNull(p.getTanggalBayar());
+        assertTrue(p.proses(new Qris()));
+        assertThrows(AturanBisnisException.class, () -> p.proses(new Qris()));
     }
 
     @Test

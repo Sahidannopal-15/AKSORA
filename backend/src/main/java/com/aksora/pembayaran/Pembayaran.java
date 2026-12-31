@@ -74,20 +74,20 @@ public class Pembayaran {
             );
         }
 
-        if (status != StatusPembayaran.BELUM_BAYAR) {
+        if (status == StatusPembayaran.LUNAS) {
             throw new AturanBisnisException(
-                    "Pembayaran sudah pernah diproses"
+                    "Booking ini sudah dibayar."
             );
         }
 
         this.metode = m.getKode();
-        this.tanggalBayar = LocalDateTime.now();
-
         boolean berhasil = m.proses(jumlah);
 
         this.status = berhasil
                 ? StatusPembayaran.LUNAS
                 : StatusPembayaran.GAGAL;
+
+        this.tanggalBayar = berhasil ? LocalDateTime.now() : null;
 
         return berhasil;
     }
