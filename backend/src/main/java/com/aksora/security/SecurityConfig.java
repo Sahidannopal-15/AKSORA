@@ -1,6 +1,7 @@
 package com.aksora.security;
 
 import java.time.Clock;
+import java.time.ZoneId;
 import java.util.List;
 import com.aksora.user.UserRepository;
 import org.springframework.http.HttpMethod;
@@ -74,7 +75,7 @@ public class SecurityConfig {
 
     @Bean
     Clock clock() {
-        return Clock.systemUTC();
+        return Clock.system(ZoneId.of("Asia/Jakarta"));
     }
 
     @Bean

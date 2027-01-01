@@ -24,13 +24,16 @@ function pesanError(error) {
   );
 }
 
-function BarisBooking({ booking, onMintaBatal, disabledBatal }) {
+function BarisBooking({ booking, onMintaBatal, disabledBatal, tombolUtamaAktif }) {
   const lunas = booking.pembayaran?.status === "LUNAS";
   const bisaBatal =
     booking.status === "MENUNGGU" ||
     (booking.status === "DIKONFIRMASI" && !lunas);
   const bisaBayar = booking.status === "DIKONFIRMASI" && !lunas;
-  const bisaRating = booking.status === "SELESAI";
+  const bisaRating =
+    booking.status === "SELESAI" &&
+    booking.absensi?.status === "HADIR" &&
+    !booking.sudahDiulas;
   const tunjukkanPembayaran =
     (booking.status === "DIKONFIRMASI" || booking.status === "SELESAI") &&
     Boolean(booking.pembayaran);
@@ -73,9 +76,9 @@ function BarisBooking({ booking, onMintaBatal, disabledBatal }) {
             {bisaBayar && (
               <Button
                 to={`/siswa/booking/${booking.id}/bayar`}
-                variant="utama"
+                variant={tombolUtamaAktif ? "utama" : "sekunder"}
               >
-                Bayar
+                Bayar {formatRupiah(booking.tarif)}
               </Button>
             )}
             {bisaRating && (
@@ -83,8 +86,11 @@ function BarisBooking({ booking, onMintaBatal, disabledBatal }) {
                 to={`/siswa/booking/${booking.id}/ulasan`}
                 variant="sekunder"
               >
-                Beri rating
+                Beri ulasan
               </Button>
+            )}
+            {booking.sudahDiulas && (
+              <span className="text-sm text-grafit-pudar">Sudah diulas</span>
             )}
             {bisaBatal && (
               <Button
@@ -185,14 +191,22 @@ export function HalamanBookingSaya() {
           />
         ) : (
           <ul className="border-y border-garis-buku">
-            {bookings.map((booking) => (
-              <BarisBooking
-                key={booking.id}
-                booking={booking}
-                onMintaBatal={setTargetBatal}
-                disabledBatal={processingId === booking.id}
-              />
-            ))}
+            {bookings.map((booking) => {
+              const idUtama = bookings.find(
+                (item) =>
+                  item.status === "DIKONFIRMASI" &&
+                  item.pembayaran?.status !== "LUNAS",
+              )?.id;
+              return (
+                <BarisBooking
+                  key={booking.id}
+                  booking={booking}
+                  onMintaBatal={setTargetBatal}
+                  disabledBatal={processingId === booking.id}
+                  tombolUtamaAktif={booking.id === idUtama}
+                />
+              );
+            })}
           </ul>
         )}
       </div>

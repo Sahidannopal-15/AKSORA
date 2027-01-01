@@ -51,7 +51,8 @@ class BookingControllerTest {
                 new BookingResponse.JadwalRingkasan(10L, LocalDate.of(2099, 2, 10),
                         LocalTime.of(14, 0), LocalTime.of(15, 30)),
                 null,
-                null);
+                null,
+                false);
     }
 
     @Test

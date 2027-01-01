@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { daftarBookingSaya } from "../../api/booking.js";
+import { detailBooking } from "../../api/booking.js";
 import { bayar } from "../../api/pembayaran.js";
 import { Button } from "../../components/ui/Button.jsx";
 import { ErrorSummary } from "../../components/ui/ErrorSummary.jsx";
@@ -19,14 +19,13 @@ const ISIAN = {
 export function HalamanBayar() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { data, loading, error } = useAsync(daftarBookingSaya, []);
+  const { data: booking, loading, error } = useAsync(() => detailBooking(id), [id]);
   const [metode, setMetode] = useState("TRANSFER_BANK");
   const [namaPenyedia, setNama] = useState("");
   const [nomor, setNomor] = useState("");
   const [salah, setSalah] = useState([]);
   const [kirim, setKirim] = useState(false);
   const isian = ISIAN[metode];
-  const booking = data?.find((b) => String(b.id) === id);
   const pesan = (field) => salah.find((s) => s.field === field)?.message;
 
   async function submit(event) {

@@ -29,7 +29,8 @@ public record BookingResponse(
         UserRingkasan siswa,
         JadwalRingkasan jadwal,
         PembayaranRingkasan pembayaran,
-        AbsensiRingkasan absensi) {
+        AbsensiRingkasan absensi,
+        boolean sudahDiulas) {
 
     public record MapelRingkasan(Long id, String nama, Jenjang jenjang) {
     }
@@ -69,6 +70,7 @@ public record BookingResponse(
                 pembayaran == null ? null : new PembayaranRingkasan(pembayaran.getStatus()),
                 absensi == null
                         ? null
-                        : new AbsensiRingkasan(absensi.getStatus(), absensi.getCatatan(), absensi.getDicatatPada()));
+                        : new AbsensiRingkasan(absensi.getStatus(), absensi.getCatatan(), absensi.getDicatatPada()),
+                booking.getRating() != null);
     }
 }

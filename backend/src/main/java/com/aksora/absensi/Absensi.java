@@ -17,6 +17,7 @@ import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 /**
  * Satu catatan kehadiran untuk satu booking.
@@ -70,7 +71,7 @@ public class Absensi {
         this.booking = booking;
         this.status = status;
         this.catatan = catatan;
-        this.dicatatPada = LocalDateTime.now();
+        this.dicatatPada = LocalDateTime.now(ZoneId.of("Asia/Jakarta"));
     }
 
     public Long getId() {

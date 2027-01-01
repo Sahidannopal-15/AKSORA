@@ -141,10 +141,16 @@ export function HalamanJadwal() {
                     </p>
                     <p className="text-grafit-pudar">
                       {formatDurasi(slot.durasiMenit)}
-                      {slot.status === "DIPESAN" ? ", terisi" : slot.lewat ? ", lewat" : ", tersedia"}
+                      {slot.status === "DIPESAN"
+                        ? ", terisi"
+                        : slot.lewat
+                          ? ", lewat"
+                          : slot.pernahDipesan
+                            ? ", tersedia (ada riwayat booking)"
+                            : ", tersedia"}
                     </p>
                   </div>
-                  {slot.status === "TERSEDIA" && (
+                  {slot.status === "TERSEDIA" && !slot.pernahDipesan && (
                     <Button variant="sekunder" disabled={sibuk} onClick={() => setTarget(slot)}>
                       Hapus jadwal
                     </Button>

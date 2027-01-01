@@ -59,9 +59,12 @@ public class Kelas {
         if (!jenjang.cocokDengan(siswa.getJenjang())) {
             throw new AturanBisnisException("Jenjang siswa tidak cocok dengan kelas.");
         }
-        if (!daftarSiswa.add(siswa)) {
+        boolean sudahAda = daftarSiswa.stream().anyMatch(ada ->
+                ada == siswa || (ada.getId() != null && ada.getId().equals(siswa.getId())));
+        if (sudahAda) {
             throw new AturanBisnisException("Siswa sudah terdaftar di kelas ini.");
         }
+        daftarSiswa.add(siswa);
     }
 
     public void keluarkanSiswa(Siswa siswa) {

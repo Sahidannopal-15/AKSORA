@@ -1,5 +1,6 @@
 package com.aksora.kelas;
 
+import com.aksora.common.exception.AturanBisnisException;
 import com.aksora.common.exception.DilarangException;
 import com.aksora.common.exception.TidakDitemukanException;
 import com.aksora.kelas.dto.KelasDto;
@@ -53,6 +54,9 @@ public class KelasService {
         User user = userRepository.findByEmail(User.normalisasiEmail(email)).orElse(null);
         if (!(user instanceof Siswa siswa)) {
             throw new TidakDitemukanException("Siswa dengan email tersebut tidak ditemukan.");
+        }
+        if (!siswa.isAktif()) {
+            throw new AturanBisnisException("Akun siswa ini sedang dinonaktifkan.");
         }
         kelas.tambahSiswa(siswa);
         return KelasDto.UntukMentor.dari(kelas);

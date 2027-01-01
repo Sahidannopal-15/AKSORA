@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { TriangleAlert } from "lucide-react";
 
 const controlBase =
@@ -6,6 +6,7 @@ const controlBase =
 
 export function Field({
   as = "input",
+  type,
   label,
   helperText,
   error,
@@ -21,6 +22,8 @@ export function Field({
   const fieldId = id ?? generatedId;
   const helperId = `${fieldId}-helper`;
   const errorId = `${fieldId}-error`;
+  const [lihatSandi, setLihatSandi] = useState(false);
+  const isPassword = as === "input" && type === "password";
   const describedBy =
     [helperText ? helperId : null, error ? errorId : null].filter(Boolean).join(" ") ||
     undefined;
@@ -28,7 +31,7 @@ export function Field({
   const { placeholder, ...controlProps } = rest;
   const controlClass = `${controlBase} ${
     error ? "border-2 border-merah-pena" : "border border-garis-kontrol"
-  } ${controlClassName}`;
+  } ${isPassword ? "pr-24" : ""} ${controlClassName}`;
 
   let control;
 
@@ -63,10 +66,33 @@ export function Field({
         {...controlProps}
       />
     );
+  } else if (isPassword) {
+    control = (
+      <div className="relative">
+        <input
+          id={fieldId}
+          type={lihatSandi ? "text" : "password"}
+          className={controlClass}
+          placeholder={placeholder}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
+          required={required}
+          {...controlProps}
+        />
+        <button
+          type="button"
+          onClick={() => setLihatSandi((nilai) => !nilai)}
+          className="absolute inset-y-0 right-0 flex min-h-11 items-center px-3 text-[13px] font-medium text-grafit underline underline-offset-2 hover:text-merah-pena"
+        >
+          {lihatSandi ? "Sembunyikan" : "Tampilkan"}
+        </button>
+      </div>
+    );
   } else {
     control = (
       <input
         id={fieldId}
+        type={type}
         className={controlClass}
         placeholder={placeholder}
         aria-invalid={error ? true : undefined}

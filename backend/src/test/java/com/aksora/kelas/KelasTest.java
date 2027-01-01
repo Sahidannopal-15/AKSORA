@@ -55,6 +55,22 @@ class KelasTest {
     }
 
     @Test
+    void menolakSiswaGandaDenganIdSamaWalauObjekBerbeda() {
+        Kelas kelas = new Kelas("Matematika A", Jenjang.UMUM, mentor);
+        Siswa ani1 = siswa(Jenjang.SD);
+        Siswa ani2 = siswa(Jenjang.SD);
+        org.springframework.test.util.ReflectionTestUtils.setField(ani1, "id", 7L);
+        org.springframework.test.util.ReflectionTestUtils.setField(ani2, "id", 7L);
+
+        kelas.tambahSiswa(ani1);
+
+        assertThrows(
+                AturanBisnisException.class,
+                () -> kelas.tambahSiswa(ani2)
+        );
+    }
+
+    @Test
     void menolakNamaKelasKosong() {
         assertThrows(
                 AturanBisnisException.class,

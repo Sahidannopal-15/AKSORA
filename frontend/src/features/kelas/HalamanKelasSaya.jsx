@@ -4,7 +4,7 @@ import { Button } from "../../components/ui/Button.jsx";
 import { EmptyState } from "../../components/ui/EmptyState.jsx";
 import { Skeleton } from "../../components/ui/Skeleton.jsx";
 import { useAsync } from "../../lib/useAsync.js";
-import { H1 } from "../auth/bersama.jsx";
+import { H1 } from "../auth/useKirim.js";
 
 export function HalamanKelasSaya() {
   const { data: daftar, error, loading, reload } = useAsync(daftarKelasSaya, []);

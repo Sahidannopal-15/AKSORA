@@ -130,12 +130,9 @@ export function HalamanDetailMentor() {
               </h2>
               <p className="mt-1 text-sm text-grafit">{pesanError(error)}</p>
               {error.status === 404 ? (
-                <Link
-                  to="/siswa/mentor"
-                  className="mt-3 inline-flex min-h-11 items-center rounded-kontrol border border-garis-kontrol bg-putih px-4 text-sm font-medium text-grafit hover:bg-kertas"
-                >
+                <Button to="/siswa/mentor" variant="sekunder" className="mt-3">
                   Kembali ke daftar mentor
-                </Link>
+                </Button>
               ) : (
                 <Button
                   variant="sekunder"
@@ -160,12 +157,9 @@ export function HalamanDetailMentor() {
           title="Mentor tidak ditemukan"
           description="Mentor ini tidak ada atau datanya sudah dihapus."
           action={
-            <Link
-              to="/siswa/mentor"
-              className="inline-flex min-h-11 items-center rounded-kontrol border border-garis-kontrol bg-putih px-4 text-sm font-medium text-grafit hover:bg-kertas"
-            >
+            <Button to="/siswa/mentor" variant="sekunder">
               Kembali ke daftar mentor
-            </Link>
+            </Button>
           }
         />
       </section>
