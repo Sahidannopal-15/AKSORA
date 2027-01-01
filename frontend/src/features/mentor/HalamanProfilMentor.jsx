@@ -10,6 +10,7 @@ import {
 import { ambilDaftarMapel } from "../../api/pencarian.js";
 import { Badge } from "../../components/ui/Badge.jsx";
 import { Button } from "../../components/ui/Button.jsx";
+import { Dialog } from "../../components/ui/Dialog.jsx";
 import { EmptyState } from "../../components/ui/EmptyState.jsx";
 import { ErrorSummary } from "../../components/ui/ErrorSummary.jsx";
 import { Field } from "../../components/ui/Field.jsx";
@@ -57,6 +58,7 @@ function IsiProfilMentor({
   const [errorHapusMapel, setErrorHapusMapel] = useState("");
   const [menambahMapel, setMenambahMapel] = useState(false);
   const [menghapusMapelId, setMenghapusMapelId] = useState(null);
+  const [targetHapusMapel, setTargetHapusMapel] = useState(null);
 
   const summaryContainerRef = useRef(null);
 
@@ -377,7 +379,7 @@ function IsiProfilMentor({
                     aria-label={`Hapus ${mapel.nama} ${mapel.jenjang}`}
                     isLoading={menghapusMapelId === mapel.id}
                     disabled={menghapusMapelId !== null || menambahMapel}
-                    onClick={() => hapusMapel(mapel.id)}
+                    onClick={() => setTargetHapusMapel(mapel)}
                   >
                     Hapus
                   </Button>
@@ -387,6 +389,25 @@ function IsiProfilMentor({
           )}
         </div>
       </div>
+
+      <Dialog
+        open={Boolean(targetHapusMapel)}
+        title="Hapus mata pelajaran?"
+        description={
+          targetHapusMapel
+            ? `Mata pelajaran ${targetHapusMapel.nama} (${targetHapusMapel.jenjang}) akan dihapus dari profilmu.`
+            : undefined
+        }
+        confirmLabel="Hapus"
+        cancelLabel="Batal"
+        variant="merusak"
+        onConfirm={() => {
+          const mapelId = targetHapusMapel?.id;
+          setTargetHapusMapel(null);
+          if (mapelId) hapusMapel(mapelId);
+        }}
+        onClose={() => setTargetHapusMapel(null)}
+      />
     </>
   );
 }

@@ -5,6 +5,7 @@ import com.aksora.kelas.dto.KelasDto;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
@@ -21,12 +22,14 @@ public class KelasController {
     }
 
     @Operation(summary = "Melihat daftar kelas milik mentor")
+    @PreAuthorize("hasRole('MENTOR')")
     @GetMapping("/mentor/kelas")
     public List<KelasDto.UntukMentor> kelasMentor(Principal principal) {
         return service.kelasMentor(idDari(principal));
     }
 
     @Operation(summary = "Membuat kelas baru")
+    @PreAuthorize("hasRole('MENTOR')")
     @PostMapping("/mentor/kelas")
     @ResponseStatus(HttpStatus.CREATED)
     public KelasDto.UntukMentor buat(
@@ -36,6 +39,7 @@ public class KelasController {
     }
 
     @Operation(summary = "Menambahkan siswa ke dalam kelas")
+    @PreAuthorize("hasRole('MENTOR')")
     @PostMapping("/mentor/kelas/{id}/siswa")
     public KelasDto.UntukMentor tambahSiswa(
             Principal principal,
@@ -45,6 +49,7 @@ public class KelasController {
     }
 
     @Operation(summary = "Mengeluarkan siswa dari kelas")
+    @PreAuthorize("hasRole('MENTOR')")
     @DeleteMapping("/mentor/kelas/{id}/siswa/{siswaId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void keluarkanSiswa(
@@ -55,6 +60,7 @@ public class KelasController {
     }
 
     @Operation(summary = "Melihat daftar kelas yang diikuti siswa")
+    @PreAuthorize("hasRole('SISWA')")
     @GetMapping("/siswa/kelas")
     public List<KelasDto.UntukSiswa> kelasSiswa(Principal principal) {
         return service.kelasSiswa(idDari(principal));

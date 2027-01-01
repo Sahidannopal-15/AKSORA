@@ -67,8 +67,8 @@ export default function App() {
         <Route
           path="/siswa/*"
           element={placeholderRoute(
-            "Halaman dalam pengembangan",
-            "Halaman ini belum terhubung ke fitur.",
+            "Halaman tidak ditemukan",
+            "Alamat yang kamu buka tidak tersedia.",
           )}
         />
       </Route>
@@ -88,8 +88,8 @@ export default function App() {
         <Route
           path="/mentor/*"
           element={placeholderRoute(
-            "Halaman dalam pengembangan",
-            "Halaman ini belum terhubung ke fitur.",
+            "Halaman tidak ditemukan",
+            "Alamat yang kamu buka tidak tersedia.",
           )}
         />
       </Route>
@@ -109,8 +109,8 @@ export default function App() {
         <Route
           path="/admin/*"
           element={placeholderRoute(
-            "Halaman dalam pengembangan",
-            "Halaman ini belum terhubung ke fitur.",
+            "Halaman tidak ditemukan",
+            "Alamat yang kamu buka tidak tersedia.",
           )}
         />
       </Route>

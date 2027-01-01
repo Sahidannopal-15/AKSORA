@@ -54,6 +54,9 @@ public abstract class User {
         if (!cocokPassword(lama, encoder)) {
             throw new AturanBisnisException("Password lama salah.");
         }
+        if (baru == null || baru.length() < 8) {
+            throw new AturanBisnisException("Password baru minimal 8 karakter.");
+        }
         this.passwordHash = encoder.encode(baru);
     }
 

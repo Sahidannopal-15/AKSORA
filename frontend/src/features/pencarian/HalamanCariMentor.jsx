@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { Search, TriangleAlert } from "lucide-react";
 
 import { ambilDaftarMapel, cariMentor } from "../../api/pencarian.js";
@@ -57,12 +56,9 @@ function BarisMentor({ mentor }) {
         </div>
 
         <div className="flex items-center gap-2 md:shrink-0">
-          <Link
-            to={`/siswa/mentor/${mentor.id}`}
-            className="inline-flex min-h-11 items-center rounded-kontrol border border-garis-kontrol bg-putih px-4 text-sm font-medium text-grafit hover:bg-kertas"
-          >
+          <Button to={`/siswa/mentor/${mentor.id}`} variant="sekunder">
             Lihat jadwal
-          </Link>
+          </Button>
         </div>
       </div>
     </li>

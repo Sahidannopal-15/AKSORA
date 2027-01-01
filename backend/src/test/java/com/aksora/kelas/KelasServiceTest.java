@@ -109,6 +109,18 @@ class KelasServiceTest {
     }
 
     @Test
+    void siswaNonaktifTidakBisaDitambahkanKeKelas() {
+        Siswa ani = new Siswa("Ani", "ani@contoh.com", "hash", Jenjang.SMA, "SMA 1");
+        ani.ubahStatusAktif(mock(com.aksora.admin.Admin.class), false);
+        when(userRepository.findByEmail("ani@contoh.com")).thenReturn(Optional.of(ani));
+
+        assertThrows(
+                com.aksora.common.exception.AturanBisnisException.class,
+                () -> service.tambahSiswa(1L, 10L, "ani@contoh.com")
+        );
+    }
+
+    @Test
     void mentorDapatMengeluarkanSiswa() {
         Siswa ani = new Siswa(
                 "Ani", "ani@contoh.com", "hash", Jenjang.SMA, "SMA 1"

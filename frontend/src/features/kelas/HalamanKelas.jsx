@@ -2,18 +2,20 @@ import { useState } from "react";
 import { Users } from "lucide-react";
 import { buatKelas, daftarKelasMentor, keluarkanSiswaKelas, tambahSiswaKelas } from "../../api/kelas.js";
 import { Button } from "../../components/ui/Button.jsx";
+import { Dialog } from "../../components/ui/Dialog.jsx";
 import { EmptyState } from "../../components/ui/EmptyState.jsx";
 import { ErrorSummary } from "../../components/ui/ErrorSummary.jsx";
 import { Field } from "../../components/ui/Field.jsx";
 import { Skeleton } from "../../components/ui/Skeleton.jsx";
 import { Toast } from "../../components/ui/Toast.jsx";
 import { useAsync } from "../../lib/useAsync.js";
-import { H1, useKirim } from "../auth/bersama.jsx";
+import { H1, useKirim } from "../auth/useKirim.js";
 
 const JENJANG = ["SD", "SMP", "SMA", "UMUM"].map((j) => ({ value: j, label: j }));
 
 function BarisKelas({ kelas, onBerubah }) {
   const [sedangKeluarkan, setSedangKeluarkan] = useState(null);
+  const [targetKeluarkan, setTargetKeluarkan] = useState(null);
   const [galatKeluarkan, setGalatKeluarkan] = useState([]);
   const tambah = useKirim(async ({ email }, form) => {
     await tambahSiswaKelas(kelas.id, email);
@@ -22,6 +24,7 @@ function BarisKelas({ kelas, onBerubah }) {
   });
 
   async function keluarkan(siswa) {
+    setTargetKeluarkan(null);
     setSedangKeluarkan(siswa.id);
     setGalatKeluarkan([]);
     try {
@@ -47,7 +50,7 @@ function BarisKelas({ kelas, onBerubah }) {
             <span className="min-w-0 text-sm text-grafit">
               {siswa.nama} <span className="text-grafit-pudar">({siswa.email})</span>
             </span>
-            <Button variant="teks" onClick={() => keluarkan(siswa)}
+            <Button variant="sekunder" onClick={() => setTargetKeluarkan(siswa)}
               isLoading={sedangKeluarkan === siswa.id} disabled={sedangKeluarkan !== null}>
               Keluarkan
             </Button>
@@ -62,6 +65,21 @@ function BarisKelas({ kelas, onBerubah }) {
           <Button type="submit" variant="sekunder" isLoading={tambah.isLoading}>Tambah siswa</Button>
         </form>
       </div>
+
+      <Dialog
+        open={Boolean(targetKeluarkan)}
+        title="Keluarkan siswa dari kelas?"
+        description={
+          targetKeluarkan
+            ? `${targetKeluarkan.nama} (${targetKeluarkan.email}) akan dikeluarkan dari kelas ${kelas.nama}.`
+            : undefined
+        }
+        confirmLabel="Keluarkan"
+        cancelLabel="Batal"
+        variant="merusak"
+        onConfirm={() => targetKeluarkan && keluarkan(targetKeluarkan)}
+        onClose={() => setTargetKeluarkan(null)}
+      />
     </li>
   );
 }

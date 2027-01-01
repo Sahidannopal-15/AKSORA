@@ -31,6 +31,15 @@ class UserTest {
     }
 
     @Test
+    void ubahPasswordMenolakPasswordBaruKurangDariDelapanKarakter() {
+        Siswa s = siswa();
+        assertThrows(AturanBisnisException.class,
+                () -> s.ubahPassword("rahasia123", "pendek", encoder));
+        assertThrows(AturanBisnisException.class,
+                () -> s.ubahPassword("rahasia123", null, encoder));
+    }
+
+    @Test
     void adminTidakBisaMenonaktifkanDiriSendiri() {
         Admin admin = new Admin("Admin", "admin@contoh.id", "hash");
         assertThrows(AturanBisnisException.class, () -> admin.ubahStatusAktif(admin, false));

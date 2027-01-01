@@ -79,4 +79,14 @@ class JadwalServiceTest {
         when(users.findById(9L)).thenReturn(Optional.empty());
         assertThatThrownBy(() -> service.tersedia(9L)).isInstanceOf(TidakDitemukanException.class);
     }
+
+    @Test
+    void jadwalTersediaMenolakMentorBelumTerverifikasiAtauNonaktif() {
+        Mentor mentor = mock(Mentor.class);
+        when(mentor.isTerverifikasi()).thenReturn(false);
+        when(mentor.isAktif()).thenReturn(true);
+        when(users.findById(8L)).thenReturn(Optional.of(mentor));
+
+        assertThatThrownBy(() -> service.tersedia(8L)).isInstanceOf(TidakDitemukanException.class);
+    }
 }

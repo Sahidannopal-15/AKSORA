@@ -32,13 +32,16 @@ public class JadwalService {
     @Transactional(readOnly = true)
     public List<JadwalResponse> milik(Long mentorId) {
         return jadwalRepository.findByMentorIdOrderByTanggalAscJamMulaiAsc(mentorId).stream()
-                .map(JadwalResponse::from)
+                .map(j -> JadwalResponse.from(j, bookingRepository.existsByJadwalId(j.getId())))
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public List<JadwalResponse> tersedia(Long mentorId) {
-        mentor(mentorId);
+        Mentor m = mentor(mentorId);
+        if (!m.isTerverifikasi() || !m.isAktif()) {
+            throw new TidakDitemukanException("Mentor tidak ditemukan.");
+        }
         return jadwalRepository.findByMentorIdOrderByTanggalAscJamMulaiAsc(mentorId).stream()
                 .filter(Jadwal::isTersedia)
                 .map(JadwalResponse::from)

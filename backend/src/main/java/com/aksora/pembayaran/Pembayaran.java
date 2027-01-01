@@ -20,6 +20,7 @@ import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 @Entity
 @Table(name = "pembayaran")
@@ -87,7 +88,7 @@ public class Pembayaran {
                 ? StatusPembayaran.LUNAS
                 : StatusPembayaran.GAGAL;
 
-        this.tanggalBayar = berhasil ? LocalDateTime.now() : null;
+        this.tanggalBayar = berhasil ? LocalDateTime.now(ZoneId.of("Asia/Jakarta")) : null;
 
         return berhasil;
     }

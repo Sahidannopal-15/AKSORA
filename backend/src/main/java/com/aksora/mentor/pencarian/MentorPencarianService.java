@@ -18,10 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Layanan pencarian mentor untuk siswa (F3): hanya menampilkan mentor yang
  * terverifikasi dan aktif (R5), serta memfilter berdasarkan mapel dan jenjang
- * menggunakan {@link Jenjang#cocokDengan(Jenjang)} (R6).
- *
- * <p>Rating rata-rata dan jumlah ulasan masih bernilai {@code null} / {@code 0}
- * sampai {@code RatingRepository} (F8, Ilyas) tersedia di {@code main}.</p>
+ * menggunakan {@link Jenjang#cocokDengan(Jenjang)} (R6). Rating rata-rata dan
+ * jumlah ulasan dihitung langsung melalui {@link RatingRepository} (R21).
  */
 @Service
 @Transactional(readOnly = true)
